@@ -1,0 +1,19 @@
+2026-12-07 14:48:18,010 INFO [MainThread] Run directory: 20261207T224818Z-cc19f215
+2026-12-07 14:48:18,011 WARNING [MainThread] TLS certificate verification disabled by --insecure
+2026-12-07 14:48:33,183 WARNING [MainThread] IGMP_Mode is Managed; execution will temporarily switch it to Manual and restore it
+2026-12-07 14:48:36,830 INFO [MainThread] 24 XGRESS inputs selected: Port 9 - 1G - AGG Input (Data5) -> Port 1 - 10G - AGG Input (Data1)
+2026-12-07 14:48:36,835 INFO [MainThread] Scanning 111 API collections for input references
+2026-12-07 14:50:17,675 WARNING [MainThread] Reference scan could not read /api/v2/ABRServices: GET /api/v2/ABRServices: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-07 14:50:17,676 WARNING [MainThread] Reference scan could not read /api/v2/ABREncodeServices: GET /api/v2/ABREncodeServices: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-07 14:50:17,676 WARNING [MainThread] Reference scan could not read /api/v2/AppSettings/Node/OriginServer: GET /api/v2/AppSettings/Node/OriginServer: HTTP 410: {"description": "This resource is deprecated since v16.0.0 and is no longer supported. Please use the new resource URL /api/v2/AppSettings/Node/LLOriginServer", "status": 410}
+2026-12-07 14:50:17,676 WARNING [MainThread] Reference scan could not read /api/v2/AppSettings/Node/Statmux/Configuration: GET /api/v2/AppSettings/Node/Statmux/Configuration: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-07 14:50:17,676 WARNING [MainThread] Reference scan could not read /api/v2/AppSettings/Node/Statmux/Encoders: GET /api/v2/AppSettings/Node/Statmux/Encoders: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-07 14:50:17,676 WARNING [MainThread] Reference scan could not read /api/v2/AppSettings/Node/Statmux/Pools: GET /api/v2/AppSettings/Node/Statmux/Pools: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-07 14:50:17,676 WARNING [MainThread] Reference scan could not read /api/v2/AppSettings/Node/Statmux/ServiceBackup: GET /api/v2/AppSettings/Node/Statmux/ServiceBackup: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-07 14:50:17,676 WARNING [MainThread] Reference scan could not read /api/v2/AppSettings/Node/Statmux/Services: GET /api/v2/AppSettings/Node/Statmux/Services: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-07 14:50:17,676 WARNING [MainThread] Reference scan could not read /api/v2/DecodeOutputs: GET /api/v2/DecodeOutputs: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-07 14:50:17,676 WARNING [MainThread] Reference scan could not read /api/v2/DecodeProcessing: GET /api/v2/DecodeProcessing: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-07 14:50:17,676 WARNING [MainThread] Reference scan could not read /api/v2/DecodeServices: GET /api/v2/DecodeServices: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-07 14:50:17,676 WARNING [MainThread] Reference scan could not read /api/v2/KmsProxyConfig: GET /api/v2/KmsProxyConfig: HTTP 404: {"code": 404, "title": "Not Found", "explanation": "The resource could not be found"}
+2026-12-07 14:50:17,677 WARNING [MainThread] Reference scan could not read /api/v2/OutputTSs/SiComponents/ImportedTables: GET /api/v2/OutputTSs/SiComponents/ImportedTables: HTTP 404: {"code": 404, "title": "Not Found", "explanation": "The resource could not be found"}
+2026-12-07 14:53:12,452 INFO [MainThread] SUMMARY inputs selected=24 migrated=0 planned=24 unsuccessful=0

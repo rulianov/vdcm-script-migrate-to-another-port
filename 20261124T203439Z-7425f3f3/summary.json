@@ -1,0 +1,12 @@
+{
+  "selected": 3,
+  "migrated": 3,
+  "unsuccessful": 0,
+  "workers_requested": 4,
+  "workers_effective": 3,
+  "backup_seconds": 10.897973042,
+  "migration_seconds": 115.38660429199999,
+  "total_seconds": 142.597618792,
+  "outputs_per_second": 0.025999551840594347,
+  "duration_p95_seconds": 115.37925787500001
+}

@@ -1,0 +1,61 @@
+{
+  "mode": "inputs",
+  "selected": 10,
+  "migrated": 8,
+  "unsuccessful": 2,
+  "unscanned_endpoints": [
+    [
+      "/api/v2/ABRServices",
+      "GET /api/v2/ABRServices: HTTP 403: {\"code\": 403, \"title\": \"Forbidden\", \"explanation\": \"Access was denied to this resource\"}"
+    ],
+    [
+      "/api/v2/ABREncodeServices",
+      "GET /api/v2/ABREncodeServices: HTTP 403: {\"code\": 403, \"title\": \"Forbidden\", \"explanation\": \"Access was denied to this resource\"}"
+    ],
+    [
+      "/api/v2/AppSettings/Node/OriginServer",
+      "GET /api/v2/AppSettings/Node/OriginServer: HTTP 410: {\"description\": \"This resource is deprecated since v16.0.0 and is no longer supported. Please use the new resource URL /api/v2/AppSettings/Node/LLOriginServer\", \"status\": 410}"
+    ],
+    [
+      "/api/v2/AppSettings/Node/Statmux/Configuration",
+      "GET /api/v2/AppSettings/Node/Statmux/Configuration: HTTP 403: {\"code\": 403, \"title\": \"Forbidden\", \"explanation\": \"Access was denied to this resource\"}"
+    ],
+    [
+      "/api/v2/AppSettings/Node/Statmux/Encoders",
+      "GET /api/v2/AppSettings/Node/Statmux/Encoders: HTTP 403: {\"code\": 403, \"title\": \"Forbidden\", \"explanation\": \"Access was denied to this resource\"}"
+    ],
+    [
+      "/api/v2/AppSettings/Node/Statmux/Pools",
+      "GET /api/v2/AppSettings/Node/Statmux/Pools: HTTP 403: {\"code\": 403, \"title\": \"Forbidden\", \"explanation\": \"Access was denied to this resource\"}"
+    ],
+    [
+      "/api/v2/AppSettings/Node/Statmux/ServiceBackup",
+      "GET /api/v2/AppSettings/Node/Statmux/ServiceBackup: HTTP 403: {\"code\": 403, \"title\": \"Forbidden\", \"explanation\": \"Access was denied to this resource\"}"
+    ],
+    [
+      "/api/v2/AppSettings/Node/Statmux/Services",
+      "GET /api/v2/AppSettings/Node/Statmux/Services: HTTP 403: {\"code\": 403, \"title\": \"Forbidden\", \"explanation\": \"Access was denied to this resource\"}"
+    ],
+    [
+      "/api/v2/DecodeProcessing",
+      "GET /api/v2/DecodeProcessing: HTTP 403: {\"code\": 403, \"title\": \"Forbidden\", \"explanation\": \"Access was denied to this resource\"}"
+    ],
+    [
+      "/api/v2/DecodeOutputs",
+      "GET /api/v2/DecodeOutputs: HTTP 403: {\"code\": 403, \"title\": \"Forbidden\", \"explanation\": \"Access was denied to this resource\"}"
+    ],
+    [
+      "/api/v2/DecodeServices",
+      "GET /api/v2/DecodeServices: HTTP 403: {\"code\": 403, \"title\": \"Forbidden\", \"explanation\": \"Access was denied to this resource\"}"
+    ],
+    [
+      "/api/v2/KmsProxyConfig",
+      "GET /api/v2/KmsProxyConfig: HTTP 404: {\"code\": 404, \"title\": \"Not Found\", \"explanation\": \"The resource could not be found\"}"
+    ],
+    [
+      "/api/v2/OutputTSs/SiComponents/ImportedTables",
+      "GET /api/v2/OutputTSs/SiComponents/ImportedTables: HTTP 404: {\"code\": 404, \"title\": \"Not Found\", \"explanation\": \"The resource could not be found\"}"
+    ]
+  ],
+  "total_seconds": 242.46944058300002
+}

@@ -120,7 +120,9 @@ Additional options:
 
 * `--output-id UUID` limits migration to a particular source output. Repeat for
   several IDs. Missing, wrong-type, or wrong-port IDs cause a preflight failure.
-* `--timeout 20` sets the timeout of each REST request.
+* `--timeout SECONDS` sets the timeout of each REST request. By default, GET
+  requests time out after 120 seconds and other requests after 20 seconds; GET
+  requests that time out are retried up to twice.
 * `--verify-timeout 30` sets the polling deadline for each configuration check.
 * `--workers N` bounds simultaneous output migrations and original backups.
   Default: **4**. Accepted range: 1-16. `--workers 1` restores sequential execution.
@@ -143,6 +145,57 @@ python3 migrate_outputs.py --host 10.90.245.125 --username guest \
 long to wait for the new input to receive its stream. `--output-id` cannot be
 combined with `--migrate inputs`, and `--input-id` requires it.
 
+`--skip-stream-check` is for **lab/testing only**: it skips the wait for the new
+(or reused) destination input to receive its stream, so outputs are repointed
+and the original is deleted even when no multicast arrives. Use it only to test
+the configuration steps on an appliance without live feeds; never in production.
+
+Input execution requires `/api/RestConfig` `IGMP_Mode` to be `Manual`. When it is
+`Managed`, execution temporarily switches the appliance-wide setting to `Manual`,
+then restores and verifies the original mode, including on failure or interruption.
+The dry run only reports the intended change. `igmp-mode.json` records the change
+and restoration; check the appliance and this file after a forced termination or
+failed restoration. Other REST clients are affected while the mode is changed.
+Ctrl-C, SIGINT and SIGTERM (`kill <pid>`) all take the same interrupt path, which
+restores the mode; only `kill -9` or a power loss can leave it `Manual`.
+The mode is switched **before** the reference scan and planning, so the plan is
+made in the mode the migration runs in (the switch affects only later REST
+calls). Sources and joins are then re-read; an input whose configuration or
+IGMP joins changed is blocked (`sourceIps`, which Manual mode hides everywhere,
+also inside the backup TS summaries, is ignored).
+In Managed mode vDCM gives every input an `Include [sender]` join, but a source
+created during the run (Manual mode) gets none and keeps none after Managed is
+restored. When the original has no join on the source port and the destination
+has none for the group, the tool therefore creates the join vDCM would have
+created; after the mode is restored the input shows `sourceIps: [sender]` like
+every other Managed-mode input. Running the migration itself in Managed mode was
+rejected: there, deleting one of two sources that share a group removes the
+group join for both (verified on V26).
+vDCM needs 8-13 s to build each large collection (time to first byte; it does
+not compress responses and serializes these reads), so the number of reads
+dominates run time. Connections are kept alive (per thread, reopened after 10 s
+idle because vDCM drops idle connections after 20-45 s), which makes the many
+small requests about 3x faster than a new TLS connection per request; only GETs
+are resent when vDCM closed a kept-alive connection, writes never are. Snapshot
+reads run on 4 threads. The full scan of all API collections runs once, at
+planning, and reuses the Sources and IGMP reads made just before it. An input is re-planned (its consumers and
+outputs are snapshotted again) only when an earlier executed input shared a consumer,
+an output TS or the multicast group, or is its TS-backup target; sources and IGMP
+joins are re-read only for a shared group or TS-backup relation. Output TSs are
+snapshotted at TS level (PIDs, SI, collections) plus only the output services the
+input feeds, all services only where a transcoding flow feeds the TS: a 45-service
+MPTS fed by 44 inputs otherwise costs about 330 requests per input and step. Original inputs
+are deleted together at the end after **one** consumer re-scan (it skips v2
+`OutputServiceRoutings`, which returns the same items and references as v3); an original that
+is still referenced is left in place with state `original_kept` (its new input
+is complete, and a re-run reuses it as a duplicate).
+Execution stops after a rollback failure or an input requiring manual action.
+The scan, planning and final check log progress (`Read 40/111 API collections`,
+`Planned 21 inputs in 34s`, `Input 3 of 21`). Measured on the lab appliance
+(86 ms round trip): 21 inputs with about 60 output routes in 7 minutes (35 s
+startup, 80 s scan, 34 s planning, 8 s per input, 39 s final check, 2.5 s per
+deleted original).
+
 vDCM accepts PATCH/PUT of a source `interface` with HTTP 200 but **silently ignores
 it**, so each input is recreated. For every input the tool:
 
@@ -150,15 +203,58 @@ it**, so each input is recreated. For every input the tool:
    references to the input or its services, and classifies every consumer.
    An unsupported reference blocks that input (left untouched). Collections the
    user cannot read (HTTP 403/404/410) are listed in the **Unscanned endpoints** sheet.
+   If a destination input already receives the same multicast, UDP port and VLAN,
+   the tool checks the sender IP, IGMP settings, input configuration and MPEG
+   service IDs. It reuses matching destination services and creates missing
+   service IDs without overwriting existing services; only the original input's
+   consumers are repointed, consumers of the destination input are untouched.
+   In `SourceIP_IP_UDP` mode, different verified sender IPs are separate
+   inputs even when multicast, UDP and VLAN match. For a single-sender Include
+   source join and an enabled Include destination join, the sender is added to
+   the destination join without removing its existing senders. A rollback
+   restores the previous sender list only if the join has not changed and no
+   other destination input depends on the added sender. Other incompatible
+   joins remain blocked. The appliance's stream creation mode must be readable.
+   Ambiguous or incompatible matches are blocked, and so is a merge that would
+   rename outputs on air: with `forceName=false` vDCM names an output service after
+   its input service, so a destination service with the same service ID but
+   another name blocks the input until the names are aligned. TS backup:
+   `activeBackupTS` (0 = main, 1-7 = backup on air) is the live selection and is
+   not compared. When only the original has a TS backup, its settings (backup
+   list, mode, delays, activation mode; not the live selection) are copied to
+   the destination input before any output moves, so the moved outputs keep
+   their protection; outputs already on the destination gain it too, and a
+   rollback restores the destination's previous settings. When only the
+   destination has a TS backup, or both have different ones, the input is
+   blocked. A reused destination keeps its existing tags; if it has no tags,
+   the original input's tags are copied to it. Rollback restores the destination's
+   previous tag list. Original tags are recorded in the run's snapshot JSON.
 2. Creates the new source on the destination with the same writable settings
    (including TS backup list and active TS selection), recreates its input
    services (restoring names that stream discovery may overwrite), and copies
    the matching IGMP joins to the destination interface (an identical existing
-   join is reused; a conflicting one blocks the input).
+   join is reused; a conflicting one blocks the input and the error shows both
+   join settings). When the source has no IGMP join, an enabled destination
+   join that admits the input's sender IP is reused. If an equivalent source
+   already exists on the destination, it is retained and reused instead; its
+   stream must be present before missing services are created. vDCM returns
+   input service names HTML-escaped (`&amp;`) and escapes them again on write,
+   so names are written unescaped. Services vDCM manages from the stream
+   (default name `Program <id>`/`Service <id>` and default settings) are normally
+   mapped after discovery (up to `--input-timeout`); a used service that is not
+   discovered fails the input and rolls back. With `--skip-stream-check`, a used
+   service not already present is created with its original settings. V26 may
+   replace its name with `Service <id>`; the script accepts and reports this
+   placeholder without changing Default service-loss triggers. Output services
+   with `forceName=false` may likewise show the placeholder until the stream
+   supplies its name; reception and later renaming are not verified when the
+   stream check is skipped. Unused undiscovered services are left to vDCM.
 3. Waits for the stream (`inputPresent`), verifies the new input, then repoints
    consumers and verifies each one:
    * output service routing (v3 `OutputServiceRoutings` PUT) and output-service
-     alternates/backups/merged services;
+     alternates/backups/merged services. The PUT carries the service's own
+     `forceName`/`forceSID`: the routing view omits them, and vDCM sets
+     `forceName` to true whenever `name` is sent without it;
    * Linear Transcode flows (PUT with `keepInputs`/`keepOutputTSs`) and
      processing alternates;
    * **ABR flows: PATCH `/api/v3/ABRServices/{id}?keepInputs=true` with only
@@ -170,18 +266,34 @@ it**, so each input is recreated. For every input the tool:
    * loop-through (`OutputTSRoutings` PUT, then LTTS settings re-applied). This
      step cannot be rolled back and therefore runs last.
 4. Restores vDCM side effects of re-routing (forced service names, VCT short
-   names) and verifies every impacted output against its original snapshot.
-5. Re-scans to prove that nothing references the original input, then deletes the
-   original IGMP join (only if no other input uses it), input services, and source,
-   in that order. Backup TSs are detached first: **DELETE of a source also tries to
-   delete its backup sources**.
+   names) and verifies every impacted output against its original snapshot,
+   including which alternate source or backup is on air. A group is on air through
+   its main source or one of its backups (vDCM then reports the main source
+   `Inactive`); re-routing makes vDCM re-evaluate main and backup, so the checks
+   wait up to `--verify-timeout` for it to settle on the same one.
+5. After all inputs ran, one re-scan proves that nothing references the original
+   inputs, then deletes each original's input services, its IGMP join (only if no
+   other input uses it) and the source, in that order. vDCM refuses to delete an
+   input service that is still routed (HTTP 409 "Delete not possible"), so a
+   reference the scan could not see (for example in a collection the account
+   cannot read) stops the deletion while the original still has its join and
+   stream. Backup TSs are detached first: **DELETE of a source also tries to
+   delete its backup sources**. A TS backup relation between two migrated inputs
+   is kept in either execution order: the later input is re-planned after the
+   earlier one repointed its backup list.
 
 Inputs run sequentially because consumers are often shared. Any failure before
 deletion triggers an automatic rollback (consumers back to the original input,
 outputs restored, created joins/services/source deleted). If rollback is impossible
 (loop-through already recreated, deletion started, or a consumer disappeared),
 the state is `failed_manual_action`/`rollback_failed` with the detail in the log,
-and the complete original snapshot is in `<original-input-id>.json`.
+and the complete original snapshot is in `<original-input-id>.json` (rewritten at
+every re-plan). The input journal `results.json` holds the states, IDs and
+mappings but not the snapshots: it is rewritten before every write request, and
+with snapshots it reached 61 MB (1.8 s per rewrite) for 134 inputs.
+For a reused destination, existing services and the source are never deleted or
+renamed by rollback. Newly created services on that shared input are retained for
+manual reconciliation if the migration fails.
 
 **Important:** new inputs and input services get **new IDs**. Observed values
 (`sourceIp`, `TSID`, `ONID`) are compared but only reported. The workbook adds

@@ -1,0 +1,1510 @@
+2026-12-08 10:30:19,273 INFO [MainThread] Run directory: 20261208T183019Z-8570ed1d
+2026-12-08 10:30:19,273 WARNING [MainThread] TLS certificate verification disabled by --insecure
+2026-12-08 10:30:21,972 WARNING [MainThread] --skip-stream-check: outputs may be moved to inputs that receive no stream (lab/testing only)
+2026-12-08 10:30:34,224 WARNING [MainThread] IGMP_Mode is Managed; execution will temporarily switch it to Manual and restore it
+2026-12-08 10:30:37,709 INFO [MainThread] 134 XGRESS inputs selected: Port 13 - 1G - AGG Input (Data7) -> Port 1 - 10G - AGG Input (Data1)
+2026-12-08 10:30:37,817 WARNING [MainThread] Temporarily changing appliance-wide IGMP_Mode from Managed to Manual
+2026-12-08 10:30:52,135 INFO [MainThread] Scanning 111 API collections for input references
+2026-12-08 10:31:22,946 INFO [migrate_3] Read 72/109 API collections
+2026-12-08 10:31:38,621 INFO [migrate_0] Read 75/109 API collections
+2026-12-08 10:31:53,689 INFO [migrate_0] Read 102/109 API collections
+2026-12-08 10:32:12,677 INFO [migrate_0] Read 109/109 API collections
+2026-12-08 10:32:12,680 INFO [MainThread] Read 109 API collections in 81s
+2026-12-08 10:32:12,687 WARNING [MainThread] Reference scan could not read /api/v2/ABRServices: GET /api/v2/ABRServices: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-08 10:32:12,687 WARNING [MainThread] Reference scan could not read /api/v2/ABREncodeServices: GET /api/v2/ABREncodeServices: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-08 10:32:12,687 WARNING [MainThread] Reference scan could not read /api/v2/AppSettings/Node/OriginServer: GET /api/v2/AppSettings/Node/OriginServer: HTTP 410: {"description": "This resource is deprecated since v16.0.0 and is no longer supported. Please use the new resource URL /api/v2/AppSettings/Node/LLOriginServer", "status": 410}
+2026-12-08 10:32:12,687 WARNING [MainThread] Reference scan could not read /api/v2/AppSettings/Node/Statmux/Configuration: GET /api/v2/AppSettings/Node/Statmux/Configuration: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-08 10:32:12,687 WARNING [MainThread] Reference scan could not read /api/v2/AppSettings/Node/Statmux/Encoders: GET /api/v2/AppSettings/Node/Statmux/Encoders: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-08 10:32:12,687 WARNING [MainThread] Reference scan could not read /api/v2/AppSettings/Node/Statmux/Pools: GET /api/v2/AppSettings/Node/Statmux/Pools: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-08 10:32:12,687 WARNING [MainThread] Reference scan could not read /api/v2/AppSettings/Node/Statmux/ServiceBackup: GET /api/v2/AppSettings/Node/Statmux/ServiceBackup: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-08 10:32:12,687 WARNING [MainThread] Reference scan could not read /api/v2/AppSettings/Node/Statmux/Services: GET /api/v2/AppSettings/Node/Statmux/Services: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-08 10:32:12,687 WARNING [MainThread] Reference scan could not read /api/v2/DecodeOutputs: GET /api/v2/DecodeOutputs: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-08 10:32:12,687 WARNING [MainThread] Reference scan could not read /api/v2/DecodeProcessing: GET /api/v2/DecodeProcessing: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-08 10:32:12,687 WARNING [MainThread] Reference scan could not read /api/v2/DecodeServices: GET /api/v2/DecodeServices: HTTP 403: {"code": 403, "title": "Forbidden", "explanation": "Access was denied to this resource"}
+2026-12-08 10:32:12,687 WARNING [MainThread] Reference scan could not read /api/v2/KmsProxyConfig: GET /api/v2/KmsProxyConfig: HTTP 404: {"code": 404, "title": "Not Found", "explanation": "The resource could not be found"}
+2026-12-08 10:32:12,688 WARNING [MainThread] Reference scan could not read /api/v2/OutputTSs/SiComponents/ImportedTables: GET /api/v2/OutputTSs/SiComponents/ImportedTables: HTTP 404: {"code": 404, "title": "Not Found", "explanation": "The resource could not be found"}
+2026-12-08 10:32:13,119 INFO [MainThread] Planning 134 inputs (snapshots of their consumers and outputs)
+2026-12-08 10:34:21,917 ERROR [migrate_0] BLOCKED 0001000c-0000-035e-0000-000000000001: Outputs use services that vDCM discovers from the stream (default name and settings), and --skip-stream-check does not wait for the stream: 622 (Program 622)
+2026-12-08 10:34:48,078 INFO [MainThread] Planned 134 inputs in 155s
+2026-12-08 10:34:50,351 INFO [MainThread] Input 1 of 133
+2026-12-08 10:34:50,351 INFO [MainThread] START input 0001000c-0000-0144-0000-000000000001
+2026-12-08 10:34:50,856 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:34:54,792 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:35:00,528 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0228-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:35:00,930 INFO [MainThread] REPOINTED input 0001000c-0000-0144-0000-000000000001 -> 00010000-0000-0228-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:35:02,753 INFO [MainThread] Input 2 of 133
+2026-12-08 10:35:02,753 INFO [MainThread] START input 0001000c-0000-0192-0000-000000000001
+2026-12-08 10:35:02,851 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:35:06,760 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:35:12,429 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02de-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:35:12,813 INFO [MainThread] REPOINTED input 0001000c-0000-0192-0000-000000000001 -> 00010000-0000-02de-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:35:14,626 INFO [MainThread] Input 3 of 133
+2026-12-08 10:35:14,626 INFO [MainThread] START input 0001000c-0000-0207-0000-000000000001
+2026-12-08 10:35:14,724 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:35:18,690 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:35:24,360 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02df-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:35:24,764 INFO [MainThread] REPOINTED input 0001000c-0000-0207-0000-000000000001 -> 00010000-0000-02df-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:35:26,588 INFO [MainThread] Input 4 of 133
+2026-12-08 10:35:26,588 INFO [MainThread] START input 0001000c-0000-0208-0000-000000000001
+2026-12-08 10:35:26,687 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:35:30,617 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:35:36,266 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02e0-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:35:36,660 INFO [MainThread] REPOINTED input 0001000c-0000-0208-0000-000000000001 -> 00010000-0000-02e0-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:35:38,540 INFO [MainThread] Input 5 of 133
+2026-12-08 10:35:38,540 INFO [MainThread] START input 0001000c-0000-0209-0000-000000000001
+2026-12-08 10:35:38,643 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:35:42,547 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:35:48,389 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02e1-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:35:48,801 INFO [MainThread] REPOINTED input 0001000c-0000-0209-0000-000000000001 -> 00010000-0000-02e1-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:35:50,643 INFO [MainThread] Input 6 of 133
+2026-12-08 10:35:50,643 INFO [MainThread] START input 0001000c-0000-020a-0000-000000000001
+2026-12-08 10:35:50,742 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:35:54,707 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:36:00,392 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02e2-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:36:00,826 INFO [MainThread] REPOINTED input 0001000c-0000-020a-0000-000000000001 -> 00010000-0000-02e2-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:36:02,657 INFO [MainThread] Input 7 of 133
+2026-12-08 10:36:02,657 INFO [MainThread] START input 0001000c-0000-020d-0000-000000000001
+2026-12-08 10:36:02,787 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:36:06,733 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:36:12,424 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02e3-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:36:12,859 INFO [MainThread] REPOINTED input 0001000c-0000-020d-0000-000000000001 -> 00010000-0000-02e3-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:36:14,684 INFO [MainThread] Input 8 of 133
+2026-12-08 10:36:14,684 INFO [MainThread] START input 0001000c-0000-022e-0000-000000000001
+2026-12-08 10:36:14,796 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:36:18,845 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:36:24,483 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02e4-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:36:24,884 INFO [MainThread] REPOINTED input 0001000c-0000-022e-0000-000000000001 -> 00010000-0000-02e4-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:36:26,735 INFO [MainThread] Input 9 of 133
+2026-12-08 10:36:26,735 INFO [MainThread] START input 0001000c-0000-0252-0000-000000000001
+2026-12-08 10:36:26,844 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:36:30,758 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:36:36,389 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02e5-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:36:36,775 INFO [MainThread] REPOINTED input 0001000c-0000-0252-0000-000000000001 -> 00010000-0000-02e5-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:36:38,600 INFO [MainThread] Input 10 of 133
+2026-12-08 10:36:38,601 INFO [MainThread] START input 0001000c-0000-0253-0000-000000000001
+2026-12-08 10:36:38,702 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:36:42,605 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:36:48,377 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02e6-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:36:48,790 INFO [MainThread] REPOINTED input 0001000c-0000-0253-0000-000000000001 -> 00010000-0000-02e6-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:36:50,620 INFO [MainThread] Input 11 of 133
+2026-12-08 10:36:50,620 INFO [MainThread] START input 0001000c-0000-0255-0000-000000000001
+2026-12-08 10:36:50,727 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:36:54,641 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:37:00,332 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02e7-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:37:00,803 INFO [MainThread] REPOINTED input 0001000c-0000-0255-0000-000000000001 -> 00010000-0000-02e7-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:37:02,621 INFO [MainThread] Input 12 of 133
+2026-12-08 10:37:02,621 INFO [MainThread] START input 0001000c-0000-0256-0000-000000000001
+2026-12-08 10:37:02,724 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:37:06,618 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:37:12,299 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02e8-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:37:12,724 INFO [MainThread] REPOINTED input 0001000c-0000-0256-0000-000000000001 -> 00010000-0000-02e8-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:37:14,554 INFO [MainThread] Input 13 of 133
+2026-12-08 10:37:14,554 INFO [MainThread] START input 0001000c-0000-0257-0000-000000000001
+2026-12-08 10:37:14,653 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:37:18,643 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:37:24,359 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02e9-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:37:24,790 INFO [MainThread] REPOINTED input 0001000c-0000-0257-0000-000000000001 -> 00010000-0000-02e9-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:37:26,609 INFO [MainThread] Input 14 of 133
+2026-12-08 10:37:26,609 INFO [MainThread] START input 0001000c-0000-0258-0000-000000000001
+2026-12-08 10:37:26,725 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:37:30,634 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:37:36,272 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02ea-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:37:36,692 INFO [MainThread] REPOINTED input 0001000c-0000-0258-0000-000000000001 -> 00010000-0000-02ea-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:37:38,520 INFO [MainThread] Input 15 of 133
+2026-12-08 10:37:38,520 INFO [MainThread] START input 0001000c-0000-0259-0000-000000000001
+2026-12-08 10:37:38,621 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:37:42,526 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:37:48,270 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02eb-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:37:48,724 INFO [MainThread] REPOINTED input 0001000c-0000-0259-0000-000000000001 -> 00010000-0000-02eb-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:37:50,550 INFO [MainThread] Input 16 of 133
+2026-12-08 10:37:50,550 INFO [MainThread] START input 0001000c-0000-025a-0000-000000000001
+2026-12-08 10:37:50,667 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:37:54,615 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:38:00,223 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02ec-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:38:00,723 INFO [MainThread] REPOINTED input 0001000c-0000-025a-0000-000000000001 -> 00010000-0000-02ec-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:38:02,551 INFO [MainThread] Input 17 of 133
+2026-12-08 10:38:02,551 INFO [MainThread] START input 0001000c-0000-025b-0000-000000000001
+2026-12-08 10:38:02,650 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:38:06,542 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:38:12,314 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02ed-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:38:12,715 INFO [MainThread] REPOINTED input 0001000c-0000-025b-0000-000000000001 -> 00010000-0000-02ed-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:38:14,529 INFO [MainThread] Input 18 of 133
+2026-12-08 10:38:14,530 INFO [MainThread] START input 0001000c-0000-025c-0000-000000000001
+2026-12-08 10:38:14,649 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:38:18,593 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:38:24,495 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02ee-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:38:24,883 INFO [MainThread] REPOINTED input 0001000c-0000-025c-0000-000000000001 -> 00010000-0000-02ee-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:38:26,764 INFO [MainThread] Input 19 of 133
+2026-12-08 10:38:26,764 INFO [MainThread] START input 0001000c-0000-025e-0000-000000000001
+2026-12-08 10:38:26,887 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:38:30,889 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:38:36,595 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02ef-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:38:37,037 INFO [MainThread] REPOINTED input 0001000c-0000-025e-0000-000000000001 -> 00010000-0000-02ef-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:38:38,895 INFO [MainThread] Input 20 of 133
+2026-12-08 10:38:38,895 INFO [MainThread] START input 0001000c-0000-0260-0000-000000000001
+2026-12-08 10:38:38,996 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:38:42,985 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:38:48,965 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02f0-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:38:49,396 INFO [MainThread] REPOINTED input 0001000c-0000-0260-0000-000000000001 -> 00010000-0000-02f0-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:38:52,524 INFO [MainThread] Input 21 of 133
+2026-12-08 10:38:52,524 INFO [MainThread] START input 0001000c-0000-0263-0000-000000000001
+2026-12-08 10:38:52,632 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:38:56,605 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:39:02,364 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02f1-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:39:02,771 INFO [MainThread] REPOINTED input 0001000c-0000-0263-0000-000000000001 -> 00010000-0000-02f1-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:39:04,653 INFO [MainThread] Input 22 of 133
+2026-12-08 10:39:04,653 INFO [MainThread] START input 0001000c-0000-0264-0000-000000000001
+2026-12-08 10:39:04,751 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:39:08,744 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:39:14,421 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-02f9-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:39:14,851 INFO [MainThread] REPOINTED input 0001000c-0000-0264-0000-000000000001 -> 00010000-0000-02f9-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:39:16,689 INFO [MainThread] Input 23 of 133
+2026-12-08 10:39:16,689 INFO [MainThread] START input 0001000c-0000-0265-0000-000000000001
+2026-12-08 10:39:16,798 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:39:21,370 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:39:27,029 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-036b-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:39:27,420 INFO [MainThread] REPOINTED input 0001000c-0000-0265-0000-000000000001 -> 00010000-0000-036b-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:39:29,263 INFO [MainThread] Input 24 of 133
+2026-12-08 10:39:29,264 INFO [MainThread] START input 0001000c-0000-0266-0000-000000000001
+2026-12-08 10:39:29,363 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:39:33,304 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:39:38,916 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-036c-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:39:39,310 INFO [MainThread] REPOINTED input 0001000c-0000-0266-0000-000000000001 -> 00010000-0000-036c-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:39:41,128 INFO [MainThread] Input 25 of 133
+2026-12-08 10:39:41,128 INFO [MainThread] START input 0001000c-0000-0267-0000-000000000001
+2026-12-08 10:39:41,225 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:39:45,108 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:39:50,929 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-036d-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:39:51,358 INFO [MainThread] REPOINTED input 0001000c-0000-0267-0000-000000000001 -> 00010000-0000-036d-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:39:53,185 INFO [MainThread] Input 26 of 133
+2026-12-08 10:39:53,185 INFO [MainThread] START input 0001000c-0000-0268-0000-000000000001
+2026-12-08 10:39:53,290 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:39:57,263 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:40:02,867 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-036e-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:40:03,257 INFO [MainThread] REPOINTED input 0001000c-0000-0268-0000-000000000001 -> 00010000-0000-036e-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:40:05,088 INFO [MainThread] Input 27 of 133
+2026-12-08 10:40:05,088 INFO [MainThread] START input 0001000c-0000-026b-0000-000000000001
+2026-12-08 10:40:05,186 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:40:09,063 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:40:14,848 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-036f-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:40:15,246 INFO [MainThread] REPOINTED input 0001000c-0000-026b-0000-000000000001 -> 00010000-0000-036f-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:40:17,181 INFO [MainThread] Input 28 of 133
+2026-12-08 10:40:17,181 INFO [MainThread] START input 0001000c-0000-026c-0000-000000000001
+2026-12-08 10:40:17,277 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:40:21,179 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:40:26,958 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0370-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:40:27,353 INFO [MainThread] REPOINTED input 0001000c-0000-026c-0000-000000000001 -> 00010000-0000-0370-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:40:29,211 INFO [MainThread] Input 29 of 133
+2026-12-08 10:40:29,211 INFO [MainThread] START input 0001000c-0000-026d-0000-000000000001
+2026-12-08 10:40:29,310 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:40:33,231 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:40:38,915 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0371-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:40:39,314 INFO [MainThread] REPOINTED input 0001000c-0000-026d-0000-000000000001 -> 00010000-0000-0371-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:40:41,307 INFO [MainThread] Input 30 of 133
+2026-12-08 10:40:41,308 INFO [MainThread] START input 0001000c-0000-026e-0000-000000000001
+2026-12-08 10:40:41,410 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:40:45,318 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:40:51,123 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0372-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:40:51,517 INFO [MainThread] REPOINTED input 0001000c-0000-026e-0000-000000000001 -> 00010000-0000-0372-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:40:53,369 INFO [MainThread] Input 31 of 133
+2026-12-08 10:40:53,369 INFO [MainThread] START input 0001000c-0000-026f-0000-000000000001
+2026-12-08 10:40:53,466 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:40:57,452 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:41:03,177 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0373-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:41:03,673 INFO [MainThread] REPOINTED input 0001000c-0000-026f-0000-000000000001 -> 00010000-0000-0373-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:41:05,509 INFO [MainThread] Input 32 of 133
+2026-12-08 10:41:05,509 INFO [MainThread] START input 0001000c-0000-0270-0000-000000000001
+2026-12-08 10:41:05,615 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:41:09,588 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:41:15,283 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0374-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:41:15,795 INFO [MainThread] REPOINTED input 0001000c-0000-0270-0000-000000000001 -> 00010000-0000-0374-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:41:17,677 INFO [MainThread] Input 33 of 133
+2026-12-08 10:41:17,677 INFO [MainThread] START input 0001000c-0000-0281-0000-000000000001
+2026-12-08 10:41:17,788 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:41:21,745 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:41:27,350 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0375-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:41:29,662 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022c-0000-083000000001?results=true
+2026-12-08 10:41:32,944 INFO [MainThread] REPOINTED input 0001000c-0000-0281-0000-000000000001 -> 00010000-0000-0375-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:41:34,765 INFO [MainThread] Input 34 of 133
+2026-12-08 10:41:34,765 INFO [MainThread] START input 0001000c-0000-0306-0000-000000000001
+2026-12-08 10:41:34,865 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:41:38,806 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:41:44,753 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0376-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:41:47,084 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0256-0000-108800000001?results=true
+2026-12-08 10:41:50,558 INFO [MainThread] REPOINTED input 0001000c-0000-0306-0000-000000000001 -> 00010000-0000-0376-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:41:52,364 INFO [MainThread] Re-planning 0001000c-0000-0307-0000-000000000001 against the current configuration
+2026-12-08 10:41:55,674 INFO [MainThread] Input 35 of 133
+2026-12-08 10:41:55,674 INFO [MainThread] START input 0001000c-0000-0307-0000-000000000001
+2026-12-08 10:41:55,787 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:41:59,661 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:42:05,305 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0377-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:42:07,612 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0256-0000-108600000001?results=true
+2026-12-08 10:42:10,898 INFO [MainThread] REPOINTED input 0001000c-0000-0307-0000-000000000001 -> 00010000-0000-0377-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:42:12,700 INFO [MainThread] Input 36 of 133
+2026-12-08 10:42:12,700 INFO [MainThread] START input 0001000c-0000-0308-0000-000000000001
+2026-12-08 10:42:12,809 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:42:16,797 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:42:22,564 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0378-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:42:24,995 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022b-0000-082500000001?results=true
+2026-12-08 10:42:28,362 INFO [MainThread] REPOINTED input 0001000c-0000-0308-0000-000000000001 -> 00010000-0000-0378-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:42:30,163 INFO [MainThread] Input 37 of 133
+2026-12-08 10:42:30,163 INFO [MainThread] START input 0001000c-0000-0309-0000-000000000001
+2026-12-08 10:42:30,257 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:42:34,291 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:42:39,939 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0379-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:42:42,345 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0257-0000-109000000001?results=true
+2026-12-08 10:42:45,518 INFO [MainThread] REPOINTED input 0001000c-0000-0309-0000-000000000001 -> 00010000-0000-0379-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:42:47,413 INFO [MainThread] Input 38 of 133
+2026-12-08 10:42:47,413 INFO [MainThread] START input 0001000c-0000-030a-0000-000000000001
+2026-12-08 10:42:47,516 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:42:51,643 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:42:57,331 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-037a-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:42:59,664 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-086500000001?results=true
+2026-12-08 10:43:03,742 INFO [MainThread] REPOINTED input 0001000c-0000-030a-0000-000000000001 -> 00010000-0000-037a-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:43:05,614 INFO [MainThread] Re-planning 0001000c-0000-030b-0000-000000000001 against the current configuration
+2026-12-08 10:43:09,865 INFO [MainThread] Input 39 of 133
+2026-12-08 10:43:09,869 INFO [MainThread] START input 0001000c-0000-030b-0000-000000000001
+2026-12-08 10:43:09,978 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:43:13,933 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:43:20,158 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-037b-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:43:23,260 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-112400000001?results=true
+2026-12-08 10:43:27,445 INFO [MainThread] REPOINTED input 0001000c-0000-030b-0000-000000000001 -> 00010000-0000-037b-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:43:29,250 INFO [MainThread] Re-planning 0001000c-0000-030c-0000-000000000001 against the current configuration
+2026-12-08 10:43:33,585 INFO [MainThread] Input 40 of 133
+2026-12-08 10:43:33,585 INFO [MainThread] START input 0001000c-0000-030c-0000-000000000001
+2026-12-08 10:43:33,689 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:43:37,617 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:43:43,551 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-037c-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:43:45,978 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-111600000001?results=true
+2026-12-08 10:43:51,193 INFO [MainThread] REPOINTED input 0001000c-0000-030c-0000-000000000001 -> 00010000-0000-037c-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:43:53,031 INFO [MainThread] Re-planning 0001000c-0000-030d-0000-000000000001 against the current configuration
+2026-12-08 10:43:57,591 INFO [MainThread] Input 41 of 133
+2026-12-08 10:43:57,592 INFO [MainThread] START input 0001000c-0000-030d-0000-000000000001
+2026-12-08 10:43:57,690 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:44:01,645 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:44:07,553 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:44:13,218 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-037d-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:44:15,525 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-110000000001?results=true
+2026-12-08 10:44:19,687 INFO [MainThread] REPOINTED input 0001000c-0000-030d-0000-000000000001 -> 00010000-0000-037d-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:44:21,531 INFO [MainThread] Re-planning 0001000c-0000-030e-0000-000000000001 against the current configuration
+2026-12-08 10:44:25,606 INFO [MainThread] Input 42 of 133
+2026-12-08 10:44:25,606 INFO [MainThread] START input 0001000c-0000-030e-0000-000000000001
+2026-12-08 10:44:25,703 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:44:29,637 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:44:35,299 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:44:40,886 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-037e-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:44:43,230 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-085600000001?results=true
+2026-12-08 10:44:47,366 INFO [MainThread] REPOINTED input 0001000c-0000-030e-0000-000000000001 -> 00010000-0000-037e-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:44:49,198 INFO [MainThread] Re-planning 0001000c-0000-030f-0000-000000000001 against the current configuration
+2026-12-08 10:44:54,738 INFO [MainThread] Input 43 of 133
+2026-12-08 10:44:54,739 INFO [MainThread] START input 0001000c-0000-030f-0000-000000000001
+2026-12-08 10:44:54,884 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:44:59,075 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:45:05,068 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:45:10,832 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-037f-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:45:13,251 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-111700000001?results=true
+2026-12-08 10:45:17,328 INFO [MainThread] REPOINTED input 0001000c-0000-030f-0000-000000000001 -> 00010000-0000-037f-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:45:19,142 INFO [MainThread] Re-planning 0001000c-0000-0310-0000-000000000001 against the current configuration
+2026-12-08 10:45:24,250 INFO [MainThread] Input 44 of 133
+2026-12-08 10:45:24,250 INFO [MainThread] START input 0001000c-0000-0310-0000-000000000001
+2026-12-08 10:45:24,346 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:45:28,264 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:45:33,995 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:45:39,728 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0380-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:45:42,134 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-110500000001?results=true
+2026-12-08 10:45:46,288 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010014-0000-023b-0000-090400000001?results=true
+2026-12-08 10:45:51,076 INFO [MainThread] REPOINTED input 0001000c-0000-0310-0000-000000000001 -> 00010000-0000-0380-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:45:52,903 INFO [MainThread] Re-planning 0001000c-0000-0311-0000-000000000001 against the current configuration
+2026-12-08 10:45:57,098 INFO [MainThread] Input 45 of 133
+2026-12-08 10:45:57,098 INFO [MainThread] START input 0001000c-0000-0311-0000-000000000001
+2026-12-08 10:45:57,221 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:46:01,209 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:46:06,978 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:46:12,552 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0381-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:46:14,931 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-087300000001?results=true
+2026-12-08 10:46:18,856 INFO [MainThread] REPOINTED input 0001000c-0000-0311-0000-000000000001 -> 00010000-0000-0381-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:46:20,669 INFO [MainThread] Input 46 of 133
+2026-12-08 10:46:20,669 INFO [MainThread] START input 0001000c-0000-0312-0000-000000000001
+2026-12-08 10:46:20,770 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:46:25,019 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:46:30,643 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:46:36,220 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0382-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:46:38,674 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0237-0000-087400000001?results=true
+2026-12-08 10:46:41,950 INFO [MainThread] REPOINTED input 0001000c-0000-0312-0000-000000000001 -> 00010000-0000-0382-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:46:43,785 INFO [MainThread] Re-planning 0001000c-0000-0313-0000-000000000001 against the current configuration
+2026-12-08 10:46:47,818 INFO [MainThread] Input 47 of 133
+2026-12-08 10:46:47,818 INFO [MainThread] START input 0001000c-0000-0313-0000-000000000001
+2026-12-08 10:46:47,919 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:46:51,826 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:46:57,520 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:47:03,120 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0383-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:47:05,463 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-112500000001?results=true
+2026-12-08 10:47:09,275 INFO [MainThread] REPOINTED input 0001000c-0000-0313-0000-000000000001 -> 00010000-0000-0383-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:47:11,078 INFO [MainThread] Re-planning 0001000c-0000-0314-0000-000000000001 against the current configuration
+2026-12-08 10:47:15,235 INFO [MainThread] Input 48 of 133
+2026-12-08 10:47:15,235 INFO [MainThread] START input 0001000c-0000-0314-0000-000000000001
+2026-12-08 10:47:15,349 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:47:19,308 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:47:24,978 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:47:30,532 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0384-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:47:32,849 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-110600000001?results=true
+2026-12-08 10:47:37,084 INFO [MainThread] REPOINTED input 0001000c-0000-0314-0000-000000000001 -> 00010000-0000-0384-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:47:38,895 INFO [MainThread] Re-planning 0001000c-0000-0315-0000-000000000001 against the current configuration
+2026-12-08 10:47:42,998 INFO [MainThread] Input 49 of 133
+2026-12-08 10:47:42,998 INFO [MainThread] START input 0001000c-0000-0315-0000-000000000001
+2026-12-08 10:47:43,106 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:47:47,014 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:47:52,654 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:47:58,252 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0385-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:48:00,564 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-111300000001?results=true
+2026-12-08 10:48:04,466 INFO [MainThread] REPOINTED input 0001000c-0000-0315-0000-000000000001 -> 00010000-0000-0385-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:48:06,263 INFO [MainThread] Re-planning 0001000c-0000-0316-0000-000000000001 against the current configuration
+2026-12-08 10:48:10,264 INFO [MainThread] Input 50 of 133
+2026-12-08 10:48:10,265 INFO [MainThread] START input 0001000c-0000-0316-0000-000000000001
+2026-12-08 10:48:10,476 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:48:14,563 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:48:20,459 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:48:26,519 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0386-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:48:28,904 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-110900000001?results=true
+2026-12-08 10:48:32,977 INFO [MainThread] REPOINTED input 0001000c-0000-0316-0000-000000000001 -> 00010000-0000-0386-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:48:34,782 INFO [MainThread] Re-planning 0001000c-0000-0317-0000-000000000001 against the current configuration
+2026-12-08 10:48:38,929 INFO [MainThread] Input 51 of 133
+2026-12-08 10:48:38,930 INFO [MainThread] START input 0001000c-0000-0317-0000-000000000001
+2026-12-08 10:48:39,045 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:48:43,038 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:48:48,754 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:48:54,355 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0387-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:48:57,084 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-109900000001?results=true
+2026-12-08 10:49:01,265 INFO [MainThread] REPOINTED input 0001000c-0000-0317-0000-000000000001 -> 00010000-0000-0387-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:49:03,058 INFO [MainThread] Re-planning 0001000c-0000-0318-0000-000000000001 against the current configuration
+2026-12-08 10:49:07,127 INFO [MainThread] Input 52 of 133
+2026-12-08 10:49:07,127 INFO [MainThread] START input 0001000c-0000-0318-0000-000000000001
+2026-12-08 10:49:07,219 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:49:11,151 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:49:16,789 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:49:22,343 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0388-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:49:24,678 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-110400000001?results=true
+2026-12-08 10:49:28,635 INFO [MainThread] REPOINTED input 0001000c-0000-0318-0000-000000000001 -> 00010000-0000-0388-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:49:30,412 INFO [MainThread] Input 53 of 133
+2026-12-08 10:49:30,412 INFO [MainThread] START input 0001000c-0000-0319-0000-000000000001
+2026-12-08 10:49:30,515 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:49:34,375 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:49:39,934 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:49:45,490 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0389-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:49:47,813 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0234-0000-086700000001?results=true
+2026-12-08 10:49:51,425 INFO [MainThread] REPOINTED input 0001000c-0000-0319-0000-000000000001 -> 00010000-0000-0389-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:49:53,233 INFO [MainThread] Re-planning 0001000c-0000-031a-0000-000000000001 against the current configuration
+2026-12-08 10:49:57,244 INFO [MainThread] Input 54 of 133
+2026-12-08 10:49:57,245 INFO [MainThread] START input 0001000c-0000-031a-0000-000000000001
+2026-12-08 10:49:57,359 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:50:01,309 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:50:06,996 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:50:12,743 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-038a-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:50:15,094 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-110200000001?results=true
+2026-12-08 10:50:19,085 INFO [MainThread] REPOINTED input 0001000c-0000-031a-0000-000000000001 -> 00010000-0000-038a-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:50:20,881 INFO [MainThread] Re-planning 0001000c-0000-031b-0000-000000000001 against the current configuration
+2026-12-08 10:50:25,186 INFO [MainThread] Input 55 of 133
+2026-12-08 10:50:25,186 INFO [MainThread] START input 0001000c-0000-031b-0000-000000000001
+2026-12-08 10:50:25,292 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:50:29,180 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:50:34,793 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:50:40,346 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-038b-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:50:42,793 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-111900000001?results=true
+2026-12-08 10:50:46,871 INFO [MainThread] REPOINTED input 0001000c-0000-031b-0000-000000000001 -> 00010000-0000-038b-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:50:48,656 INFO [MainThread] Input 56 of 133
+2026-12-08 10:50:48,656 INFO [MainThread] START input 0001000c-0000-031c-0000-000000000001
+2026-12-08 10:50:48,755 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:50:52,693 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:50:58,337 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-038c-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:51:00,735 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022d-0000-084100000001?results=true
+2026-12-08 10:51:04,198 INFO [MainThread] REPOINTED input 0001000c-0000-031c-0000-000000000001 -> 00010000-0000-038c-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:51:05,990 INFO [MainThread] Input 57 of 133
+2026-12-08 10:51:05,990 INFO [MainThread] START input 0001000c-0000-031d-0000-000000000001
+2026-12-08 10:51:06,130 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:51:10,066 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:51:15,719 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-038d-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:51:18,007 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022e-0000-084300000001?results=true
+2026-12-08 10:51:21,248 INFO [MainThread] REPOINTED input 0001000c-0000-031d-0000-000000000001 -> 00010000-0000-038d-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:51:23,075 INFO [MainThread] Re-planning 0001000c-0000-031e-0000-000000000001 against the current configuration
+2026-12-08 10:51:27,135 INFO [MainThread] Input 58 of 133
+2026-12-08 10:51:27,135 INFO [MainThread] START input 0001000c-0000-031e-0000-000000000001
+2026-12-08 10:51:27,263 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:51:31,150 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:51:36,731 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:51:42,319 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-038e-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:51:44,649 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-085800000001?results=true
+2026-12-08 10:51:48,622 INFO [MainThread] REPOINTED input 0001000c-0000-031e-0000-000000000001 -> 00010000-0000-038e-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:51:50,419 INFO [MainThread] Re-planning 0001000c-0000-031f-0000-000000000001 against the current configuration
+2026-12-08 10:51:54,497 INFO [MainThread] Input 59 of 133
+2026-12-08 10:51:54,497 INFO [MainThread] START input 0001000c-0000-031f-0000-000000000001
+2026-12-08 10:51:54,595 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:51:58,493 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:52:04,118 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:52:09,645 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-038f-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:52:11,934 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-112100000001?results=true
+2026-12-08 10:52:16,154 INFO [MainThread] REPOINTED input 0001000c-0000-031f-0000-000000000001 -> 00010000-0000-038f-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:52:17,936 INFO [MainThread] Input 60 of 133
+2026-12-08 10:52:17,936 INFO [MainThread] START input 0001000c-0000-0320-0000-000000000001
+2026-12-08 10:52:18,049 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:52:22,114 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:52:27,858 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0390-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:52:30,145 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022f-0000-085200000001?results=true
+2026-12-08 10:52:33,269 INFO [MainThread] REPOINTED input 0001000c-0000-0320-0000-000000000001 -> 00010000-0000-0390-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:52:35,061 INFO [MainThread] Re-planning 0001000c-0000-0321-0000-000000000001 against the current configuration
+2026-12-08 10:52:38,459 INFO [MainThread] Input 61 of 133
+2026-12-08 10:52:38,459 INFO [MainThread] START input 0001000c-0000-0321-0000-000000000001
+2026-12-08 10:52:38,564 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:52:42,523 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:52:48,135 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0391-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:52:50,449 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022b-0000-083400000001?results=true
+2026-12-08 10:52:53,764 INFO [MainThread] REPOINTED input 0001000c-0000-0321-0000-000000000001 -> 00010000-0000-0391-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:52:55,566 INFO [MainThread] Re-planning 0001000c-0000-0322-0000-000000000001 against the current configuration
+2026-12-08 10:52:58,932 INFO [MainThread] Input 62 of 133
+2026-12-08 10:52:58,932 INFO [MainThread] START input 0001000c-0000-0322-0000-000000000001
+2026-12-08 10:52:59,037 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:53:02,957 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:53:08,574 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0392-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:53:10,898 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0257-0000-108900000001?results=true
+2026-12-08 10:53:14,133 INFO [MainThread] REPOINTED input 0001000c-0000-0322-0000-000000000001 -> 00010000-0000-0392-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:53:15,928 INFO [MainThread] Re-planning 0001000c-0000-0323-0000-000000000001 against the current configuration
+2026-12-08 10:53:20,033 INFO [MainThread] Input 63 of 133
+2026-12-08 10:53:20,033 INFO [MainThread] START input 0001000c-0000-0323-0000-000000000001
+2026-12-08 10:53:20,130 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:53:24,015 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:53:29,643 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:53:35,196 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0393-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:53:37,614 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-110700000001?results=true
+2026-12-08 10:53:41,598 INFO [MainThread] REPOINTED input 0001000c-0000-0323-0000-000000000001 -> 00010000-0000-0393-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:53:43,391 INFO [MainThread] Input 64 of 133
+2026-12-08 10:53:43,391 INFO [MainThread] START input 0001000c-0000-0324-0000-000000000001
+2026-12-08 10:53:43,499 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:53:47,401 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:53:53,073 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0394-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:53:55,460 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-018e-0000-109600000001?results=true
+2026-12-08 10:53:58,564 INFO [MainThread] REPOINTED input 0001000c-0000-0324-0000-000000000001 -> 00010000-0000-0394-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:54:00,360 INFO [MainThread] Re-planning 0001000c-0000-0325-0000-000000000001 against the current configuration
+2026-12-08 10:54:03,689 INFO [MainThread] Input 65 of 133
+2026-12-08 10:54:03,689 INFO [MainThread] START input 0001000c-0000-0325-0000-000000000001
+2026-12-08 10:54:03,788 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:54:07,688 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:54:13,261 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0395-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:54:15,565 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0256-0000-109300000001?results=true
+2026-12-08 10:54:18,902 INFO [MainThread] REPOINTED input 0001000c-0000-0325-0000-000000000001 -> 00010000-0000-0395-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:54:20,727 INFO [MainThread] Re-planning 0001000c-0000-0326-0000-000000000001 against the current configuration
+2026-12-08 10:54:24,716 INFO [MainThread] Input 66 of 133
+2026-12-08 10:54:24,716 INFO [MainThread] START input 0001000c-0000-0326-0000-000000000001
+2026-12-08 10:54:24,818 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:54:28,672 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:54:34,281 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:54:39,820 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0396-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:54:42,098 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-110800000001?results=true
+2026-12-08 10:54:46,362 INFO [MainThread] REPOINTED input 0001000c-0000-0326-0000-000000000001 -> 00010000-0000-0396-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:54:48,171 INFO [MainThread] Re-planning 0001000c-0000-0327-0000-000000000001 against the current configuration
+2026-12-08 10:54:51,782 INFO [MainThread] Input 67 of 133
+2026-12-08 10:54:51,782 INFO [MainThread] START input 0001000c-0000-0327-0000-000000000001
+2026-12-08 10:54:51,879 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:54:56,874 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:55:02,513 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0397-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:55:04,855 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022d-0000-083900000001?results=true
+2026-12-08 10:55:08,113 INFO [MainThread] REPOINTED input 0001000c-0000-0327-0000-000000000001 -> 00010000-0000-0397-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:55:09,904 INFO [MainThread] Re-planning 0001000c-0000-0328-0000-000000000001 against the current configuration
+2026-12-08 10:55:13,273 INFO [MainThread] Input 68 of 133
+2026-12-08 10:55:13,273 INFO [MainThread] START input 0001000c-0000-0328-0000-000000000001
+2026-12-08 10:55:13,380 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:55:17,334 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:55:22,969 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0398-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:55:25,278 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-018e-0000-109700000001?results=true
+2026-12-08 10:55:28,457 INFO [MainThread] REPOINTED input 0001000c-0000-0328-0000-000000000001 -> 00010000-0000-0398-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:55:30,254 INFO [MainThread] Re-planning 0001000c-0000-0329-0000-000000000001 against the current configuration
+2026-12-08 10:55:33,872 INFO [MainThread] Input 69 of 133
+2026-12-08 10:55:33,872 INFO [MainThread] START input 0001000c-0000-0329-0000-000000000001
+2026-12-08 10:55:33,996 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:55:37,870 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:55:43,444 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0399-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:55:45,720 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-018e-0000-109800000001?results=true
+2026-12-08 10:55:48,923 INFO [MainThread] REPOINTED input 0001000c-0000-0329-0000-000000000001 -> 00010000-0000-0399-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:55:50,756 INFO [MainThread] Input 70 of 133
+2026-12-08 10:55:50,756 INFO [MainThread] START input 0001000c-0000-032a-0000-000000000001
+2026-12-08 10:55:50,884 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:55:54,755 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-039a-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:55:55,092 INFO [MainThread] REPOINTED input 0001000c-0000-032a-0000-000000000001 -> 00010000-0000-039a-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:55:56,896 INFO [MainThread] Re-planning 0001000c-0000-032b-0000-000000000001 against the current configuration
+2026-12-08 10:56:01,322 INFO [MainThread] Input 71 of 133
+2026-12-08 10:56:01,322 INFO [MainThread] START input 0001000c-0000-032b-0000-000000000001
+2026-12-08 10:56:01,451 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:56:05,373 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:56:11,005 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:56:16,603 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-039b-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:56:18,919 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-086200000001?results=true
+2026-12-08 10:56:22,976 INFO [MainThread] REPOINTED input 0001000c-0000-032b-0000-000000000001 -> 00010000-0000-039b-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:56:24,763 INFO [MainThread] Re-planning 0001000c-0000-032c-0000-000000000001 against the current configuration
+2026-12-08 10:56:28,811 INFO [MainThread] Input 72 of 133
+2026-12-08 10:56:28,812 INFO [MainThread] START input 0001000c-0000-032c-0000-000000000001
+2026-12-08 10:56:28,908 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:56:32,797 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:56:38,506 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:56:44,114 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-039c-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:56:46,409 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-086600000001?results=true
+2026-12-08 10:56:50,188 INFO [MainThread] REPOINTED input 0001000c-0000-032c-0000-000000000001 -> 00010000-0000-039c-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:56:51,986 INFO [MainThread] Re-planning 0001000c-0000-032d-0000-000000000001 against the current configuration
+2026-12-08 10:56:55,666 INFO [MainThread] Input 73 of 133
+2026-12-08 10:56:55,666 INFO [MainThread] START input 0001000c-0000-032d-0000-000000000001
+2026-12-08 10:56:55,773 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:56:59,678 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:57:05,294 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-039d-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:57:07,662 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022e-0000-084400000001?results=true
+2026-12-08 10:57:10,974 INFO [MainThread] REPOINTED input 0001000c-0000-032d-0000-000000000001 -> 00010000-0000-039d-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:57:12,772 INFO [MainThread] Input 74 of 133
+2026-12-08 10:57:12,772 INFO [MainThread] START input 0001000c-0000-032e-0000-000000000001
+2026-12-08 10:57:12,890 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:57:16,842 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:57:22,530 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:57:28,628 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-039e-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:57:31,235 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0233-0000-086400000001?results=true
+2026-12-08 10:57:34,467 INFO [MainThread] REPOINTED input 0001000c-0000-032e-0000-000000000001 -> 00010000-0000-039e-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:57:36,253 INFO [MainThread] Re-planning 0001000c-0000-032f-0000-000000000001 against the current configuration
+2026-12-08 10:57:40,011 INFO [MainThread] Input 75 of 133
+2026-12-08 10:57:40,012 INFO [MainThread] START input 0001000c-0000-032f-0000-000000000001
+2026-12-08 10:57:40,131 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:57:44,048 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:57:49,764 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-039f-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:57:52,063 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022b-0000-082700000001?results=true
+2026-12-08 10:57:55,351 INFO [MainThread] REPOINTED input 0001000c-0000-032f-0000-000000000001 -> 00010000-0000-039f-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:57:57,151 INFO [MainThread] Re-planning 0001000c-0000-0330-0000-000000000001 against the current configuration
+2026-12-08 10:58:00,448 INFO [MainThread] Input 76 of 133
+2026-12-08 10:58:00,448 INFO [MainThread] START input 0001000c-0000-0330-0000-000000000001
+2026-12-08 10:58:00,549 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:58:04,424 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:58:09,990 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03a0-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:58:12,311 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022b-0000-082900000001?results=true
+2026-12-08 10:58:15,591 INFO [MainThread] REPOINTED input 0001000c-0000-0330-0000-000000000001 -> 00010000-0000-03a0-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:58:17,396 INFO [MainThread] Input 77 of 133
+2026-12-08 10:58:17,397 INFO [MainThread] START input 0001000c-0000-0331-0000-000000000001
+2026-12-08 10:58:19,430 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0171-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:58:21,437 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-0171-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:58:23,590 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0232-0000-086300000001?results=true
+2026-12-08 10:58:27,134 INFO [MainThread] REPOINTED input 0001000c-0000-0331-0000-000000000001 -> 00010000-0000-0171-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:58:28,918 INFO [MainThread] Re-planning 0001000c-0000-0332-0000-000000000001 against the current configuration
+2026-12-08 10:58:32,485 INFO [MainThread] Input 78 of 133
+2026-12-08 10:58:32,485 INFO [MainThread] START input 0001000c-0000-0332-0000-000000000001
+2026-12-08 10:58:32,593 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:58:36,471 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:58:42,068 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03a1-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:58:44,450 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022e-0000-084700000001?results=true
+2026-12-08 10:58:47,630 INFO [MainThread] REPOINTED input 0001000c-0000-0332-0000-000000000001 -> 00010000-0000-03a1-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:58:49,433 INFO [MainThread] Re-planning 0001000c-0000-0333-0000-000000000001 against the current configuration
+2026-12-08 10:58:52,746 INFO [MainThread] Input 79 of 133
+2026-12-08 10:58:52,746 INFO [MainThread] START input 0001000c-0000-0333-0000-000000000001
+2026-12-08 10:58:52,843 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:58:56,712 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:59:02,381 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03a2-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:59:04,712 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022c-0000-082600000001?results=true
+2026-12-08 10:59:07,899 INFO [MainThread] REPOINTED input 0001000c-0000-0333-0000-000000000001 -> 00010000-0000-03a2-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:59:09,702 INFO [MainThread] Re-planning 0001000c-0000-0334-0000-000000000001 against the current configuration
+2026-12-08 10:59:13,218 INFO [MainThread] Input 80 of 133
+2026-12-08 10:59:13,218 INFO [MainThread] START input 0001000c-0000-0334-0000-000000000001
+2026-12-08 10:59:13,322 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:59:17,201 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:59:22,891 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03a3-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:59:25,209 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022c-0000-083500000001?results=true
+2026-12-08 10:59:28,435 INFO [MainThread] REPOINTED input 0001000c-0000-0334-0000-000000000001 -> 00010000-0000-03a3-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:59:30,229 INFO [MainThread] Re-planning 0001000c-0000-0335-0000-000000000001 against the current configuration
+2026-12-08 10:59:34,724 INFO [MainThread] Input 81 of 133
+2026-12-08 10:59:34,724 INFO [MainThread] START input 0001000c-0000-0335-0000-000000000001
+2026-12-08 10:59:34,824 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 10:59:38,727 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 10:59:44,345 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 10:59:49,904 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03a4-0000-000000000001 (--skip-stream-check)
+2026-12-08 10:59:52,210 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-111100000001?results=true
+2026-12-08 10:59:56,296 INFO [MainThread] REPOINTED input 0001000c-0000-0335-0000-000000000001 -> 00010000-0000-03a4-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 10:59:58,100 INFO [MainThread] Re-planning 0001000c-0000-0336-0000-000000000001 against the current configuration
+2026-12-08 11:00:02,100 INFO [MainThread] Input 82 of 133
+2026-12-08 11:00:02,100 INFO [MainThread] START input 0001000c-0000-0336-0000-000000000001
+2026-12-08 11:00:02,199 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:00:06,092 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:00:11,639 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:00:17,264 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03a5-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:00:19,599 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-110300000001?results=true
+2026-12-08 11:00:23,642 INFO [MainThread] REPOINTED input 0001000c-0000-0336-0000-000000000001 -> 00010000-0000-03a5-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:00:25,416 INFO [MainThread] Re-planning 0001000c-0000-0337-0000-000000000001 against the current configuration
+2026-12-08 11:00:28,721 INFO [MainThread] Input 83 of 133
+2026-12-08 11:00:28,721 INFO [MainThread] START input 0001000c-0000-0337-0000-000000000001
+2026-12-08 11:00:28,816 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:00:32,705 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:00:38,325 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03a6-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:00:40,617 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-018e-0000-109400000001?results=true
+2026-12-08 11:00:43,848 INFO [MainThread] REPOINTED input 0001000c-0000-0337-0000-000000000001 -> 00010000-0000-03a6-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:00:45,631 INFO [MainThread] Re-planning 0001000c-0000-0338-0000-000000000001 against the current configuration
+2026-12-08 11:00:49,703 INFO [MainThread] Input 84 of 133
+2026-12-08 11:00:49,703 INFO [MainThread] START input 0001000c-0000-0338-0000-000000000001
+2026-12-08 11:00:49,808 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:00:53,830 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:00:59,447 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:01:05,056 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03a7-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:01:07,500 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-087700000001?results=true
+2026-12-08 11:01:11,633 INFO [MainThread] REPOINTED input 0001000c-0000-0338-0000-000000000001 -> 00010000-0000-03a7-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:01:13,425 INFO [MainThread] Re-planning 0001000c-0000-0339-0000-000000000001 against the current configuration
+2026-12-08 11:01:16,731 INFO [MainThread] Input 85 of 133
+2026-12-08 11:01:16,732 INFO [MainThread] START input 0001000c-0000-0339-0000-000000000001
+2026-12-08 11:01:16,825 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:01:20,684 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:01:26,241 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03a8-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:01:28,533 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022e-0000-084800000001?results=true
+2026-12-08 11:01:31,735 INFO [MainThread] REPOINTED input 0001000c-0000-0339-0000-000000000001 -> 00010000-0000-03a8-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:01:33,526 INFO [MainThread] Re-planning 0001000c-0000-033a-0000-000000000001 against the current configuration
+2026-12-08 11:01:37,815 INFO [MainThread] Input 86 of 133
+2026-12-08 11:01:37,815 INFO [MainThread] START input 0001000c-0000-033a-0000-000000000001
+2026-12-08 11:01:37,930 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:01:41,824 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:01:47,436 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:01:52,989 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03a9-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:01:55,266 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-112600000001?results=true
+2026-12-08 11:01:59,182 INFO [MainThread] REPOINTED input 0001000c-0000-033a-0000-000000000001 -> 00010000-0000-03a9-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:02:00,964 INFO [MainThread] Re-planning 0001000c-0000-033b-0000-000000000001 against the current configuration
+2026-12-08 11:02:04,268 INFO [MainThread] Input 87 of 133
+2026-12-08 11:02:04,268 INFO [MainThread] START input 0001000c-0000-033b-0000-000000000001
+2026-12-08 11:02:04,366 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:02:08,206 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:02:13,814 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03aa-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:02:16,159 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0257-0000-108500000001?results=true
+2026-12-08 11:02:19,615 INFO [MainThread] REPOINTED input 0001000c-0000-033b-0000-000000000001 -> 00010000-0000-03aa-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:02:21,411 INFO [MainThread] Re-planning 0001000c-0000-033c-0000-000000000001 against the current configuration
+2026-12-08 11:02:25,397 INFO [MainThread] Input 88 of 133
+2026-12-08 11:02:25,397 INFO [MainThread] START input 0001000c-0000-033c-0000-000000000001
+2026-12-08 11:02:25,518 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:02:29,407 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:02:34,978 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:02:40,489 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03ab-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:02:42,750 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-112000000001?results=true
+2026-12-08 11:02:46,686 INFO [MainThread] REPOINTED input 0001000c-0000-033c-0000-000000000001 -> 00010000-0000-03ab-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:02:48,471 INFO [MainThread] Re-planning 0001000c-0000-033d-0000-000000000001 against the current configuration
+2026-12-08 11:02:52,512 INFO [MainThread] Input 89 of 133
+2026-12-08 11:02:52,512 INFO [MainThread] START input 0001000c-0000-033d-0000-000000000001
+2026-12-08 11:02:52,605 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:02:56,449 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:03:01,993 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:03:07,525 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03ac-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:03:09,838 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-087900000001?results=true
+2026-12-08 11:03:13,879 INFO [MainThread] REPOINTED input 0001000c-0000-033d-0000-000000000001 -> 00010000-0000-03ac-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:03:15,666 INFO [MainThread] Re-planning 0001000c-0000-033e-0000-000000000001 against the current configuration
+2026-12-08 11:03:19,868 INFO [MainThread] Input 90 of 133
+2026-12-08 11:03:19,868 INFO [MainThread] START input 0001000c-0000-033e-0000-000000000001
+2026-12-08 11:03:19,981 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:03:23,948 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:03:29,590 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:03:35,161 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03ad-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:03:38,383 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-085900000001?results=true
+2026-12-08 11:03:42,426 INFO [MainThread] REPOINTED input 0001000c-0000-033e-0000-000000000001 -> 00010000-0000-03ad-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:03:44,211 INFO [MainThread] Input 91 of 133
+2026-12-08 11:03:44,212 INFO [MainThread] START input 0001000c-0000-033f-0000-000000000001
+2026-12-08 11:03:44,307 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:03:48,171 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:03:53,894 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:03:59,542 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03ae-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:04:01,960 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0236-0000-087200000001?results=true
+2026-12-08 11:04:05,403 INFO [MainThread] REPOINTED input 0001000c-0000-033f-0000-000000000001 -> 00010000-0000-03ae-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:04:07,196 INFO [MainThread] Re-planning 0001000c-0000-0340-0000-000000000001 against the current configuration
+2026-12-08 11:04:11,278 INFO [MainThread] Input 92 of 133
+2026-12-08 11:04:11,278 INFO [MainThread] START input 0001000c-0000-0340-0000-000000000001
+2026-12-08 11:04:11,398 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:04:15,278 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:04:20,897 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:04:26,657 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03af-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:04:28,978 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-088100000001?results=true
+2026-12-08 11:04:32,934 INFO [MainThread] REPOINTED input 0001000c-0000-0340-0000-000000000001 -> 00010000-0000-03af-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:04:34,726 INFO [MainThread] Re-planning 0001000c-0000-0341-0000-000000000001 against the current configuration
+2026-12-08 11:04:38,225 INFO [MainThread] Input 93 of 133
+2026-12-08 11:04:38,225 INFO [MainThread] START input 0001000c-0000-0341-0000-000000000001
+2026-12-08 11:04:38,330 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:04:42,251 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:04:47,929 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03b0-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:04:50,242 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022c-0000-083300000001?results=true
+2026-12-08 11:04:53,691 INFO [MainThread] REPOINTED input 0001000c-0000-0341-0000-000000000001 -> 00010000-0000-03b0-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:04:55,801 INFO [MainThread] Re-planning 0001000c-0000-0342-0000-000000000001 against the current configuration
+2026-12-08 11:04:59,135 INFO [MainThread] Input 94 of 133
+2026-12-08 11:04:59,135 INFO [MainThread] START input 0001000c-0000-0342-0000-000000000001
+2026-12-08 11:04:59,240 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:05:03,492 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:05:09,171 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03b1-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:05:11,494 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0257-0000-108700000001?results=true
+2026-12-08 11:05:14,751 INFO [MainThread] REPOINTED input 0001000c-0000-0342-0000-000000000001 -> 00010000-0000-03b1-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:05:16,578 INFO [MainThread] Re-planning 0001000c-0000-0343-0000-000000000001 against the current configuration
+2026-12-08 11:05:20,068 INFO [MainThread] Input 95 of 133
+2026-12-08 11:05:20,068 INFO [MainThread] START input 0001000c-0000-0343-0000-000000000001
+2026-12-08 11:05:20,189 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:05:24,442 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:05:30,285 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03b2-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:05:32,631 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0257-0000-108100000001?results=true
+2026-12-08 11:05:35,884 INFO [MainThread] REPOINTED input 0001000c-0000-0343-0000-000000000001 -> 00010000-0000-03b2-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:05:37,690 INFO [MainThread] Re-planning 0001000c-0000-0344-0000-000000000001 against the current configuration
+2026-12-08 11:05:41,770 INFO [MainThread] Input 96 of 133
+2026-12-08 11:05:41,770 INFO [MainThread] START input 0001000c-0000-0344-0000-000000000001
+2026-12-08 11:05:41,873 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:05:45,817 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:05:51,723 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:05:57,365 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03b3-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:05:59,861 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-086900000001?results=true
+2026-12-08 11:06:03,919 INFO [MainThread] REPOINTED input 0001000c-0000-0344-0000-000000000001 -> 00010000-0000-03b3-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:06:05,703 INFO [MainThread] Re-planning 0001000c-0000-0345-0000-000000000001 against the current configuration
+2026-12-08 11:06:09,862 INFO [MainThread] Input 97 of 133
+2026-12-08 11:06:09,863 INFO [MainThread] START input 0001000c-0000-0345-0000-000000000001
+2026-12-08 11:06:09,979 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:06:13,880 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:06:19,509 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:06:25,080 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03b4-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:06:27,889 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-088000000001?results=true
+2026-12-08 11:06:31,912 INFO [MainThread] REPOINTED input 0001000c-0000-0345-0000-000000000001 -> 00010000-0000-03b4-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:06:33,714 INFO [MainThread] Input 98 of 133
+2026-12-08 11:06:33,714 INFO [MainThread] START input 0001000c-0000-0346-0000-000000000001
+2026-12-08 11:06:33,812 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:06:37,719 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:06:43,600 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03b5-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:06:45,911 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0230-0000-085500000001?results=true
+2026-12-08 11:06:49,007 INFO [MainThread] REPOINTED input 0001000c-0000-0346-0000-000000000001 -> 00010000-0000-03b5-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:06:50,830 INFO [MainThread] Re-planning 0001000c-0000-0347-0000-000000000001 against the current configuration
+2026-12-08 11:06:54,223 INFO [MainThread] Input 99 of 133
+2026-12-08 11:06:54,223 INFO [MainThread] START input 0001000c-0000-0347-0000-000000000001
+2026-12-08 11:06:54,327 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:06:58,285 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:07:03,905 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03b6-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:07:06,254 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-018e-0000-070700000001?results=true
+2026-12-08 11:07:09,535 INFO [MainThread] REPOINTED input 0001000c-0000-0347-0000-000000000001 -> 00010000-0000-03b6-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:07:11,337 INFO [MainThread] Re-planning 0001000c-0000-0348-0000-000000000001 against the current configuration
+2026-12-08 11:07:14,954 INFO [MainThread] Input 100 of 133
+2026-12-08 11:07:14,954 INFO [MainThread] START input 0001000c-0000-0348-0000-000000000001
+2026-12-08 11:07:15,066 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:07:18,980 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:07:24,584 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03b7-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:07:26,976 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022b-0000-083100000001?results=true
+2026-12-08 11:07:30,247 INFO [MainThread] REPOINTED input 0001000c-0000-0348-0000-000000000001 -> 00010000-0000-03b7-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:07:32,043 INFO [MainThread] Re-planning 0001000c-0000-0349-0000-000000000001 against the current configuration
+2026-12-08 11:07:35,301 INFO [MainThread] Input 101 of 133
+2026-12-08 11:07:35,301 INFO [MainThread] START input 0001000c-0000-0349-0000-000000000001
+2026-12-08 11:07:35,403 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:07:39,291 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:07:44,883 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03b8-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:07:47,171 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0230-0000-085300000001?results=true
+2026-12-08 11:07:50,357 INFO [MainThread] REPOINTED input 0001000c-0000-0349-0000-000000000001 -> 00010000-0000-03b8-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:07:52,163 INFO [MainThread] Re-planning 0001000c-0000-034a-0000-000000000001 against the current configuration
+2026-12-08 11:07:55,457 INFO [MainThread] Input 102 of 133
+2026-12-08 11:07:55,457 INFO [MainThread] START input 0001000c-0000-034a-0000-000000000001
+2026-12-08 11:07:55,551 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:07:59,446 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:08:05,033 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03b9-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:08:07,354 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0257-0000-109200000001?results=true
+2026-12-08 11:08:10,603 INFO [MainThread] REPOINTED input 0001000c-0000-034a-0000-000000000001 -> 00010000-0000-03b9-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:08:12,396 INFO [MainThread] Re-planning 0001000c-0000-034b-0000-000000000001 against the current configuration
+2026-12-08 11:08:16,261 INFO [MainThread] Input 103 of 133
+2026-12-08 11:08:16,261 INFO [MainThread] START input 0001000c-0000-034b-0000-000000000001
+2026-12-08 11:08:16,355 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:08:20,268 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:08:26,246 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:08:31,860 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03ba-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:08:34,257 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-111200000001?results=true
+2026-12-08 11:08:38,374 INFO [MainThread] REPOINTED input 0001000c-0000-034b-0000-000000000001 -> 00010000-0000-03ba-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:08:40,176 INFO [MainThread] Re-planning 0001000c-0000-034c-0000-000000000001 against the current configuration
+2026-12-08 11:08:43,965 INFO [MainThread] Input 104 of 133
+2026-12-08 11:08:43,968 INFO [MainThread] START input 0001000c-0000-034c-0000-000000000001
+2026-12-08 11:08:44,087 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:08:48,023 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:08:53,723 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03bb-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:08:56,082 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022f-0000-084900000001?results=true
+2026-12-08 11:08:59,222 INFO [MainThread] REPOINTED input 0001000c-0000-034c-0000-000000000001 -> 00010000-0000-03bb-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:09:01,011 INFO [MainThread] Re-planning 0001000c-0000-034d-0000-000000000001 against the current configuration
+2026-12-08 11:09:05,087 INFO [MainThread] Input 105 of 133
+2026-12-08 11:09:05,087 INFO [MainThread] START input 0001000c-0000-034d-0000-000000000001
+2026-12-08 11:09:05,184 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:09:09,078 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:09:14,682 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:09:20,264 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03bc-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:09:22,584 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-087600000001?results=true
+2026-12-08 11:09:26,380 INFO [MainThread] REPOINTED input 0001000c-0000-034d-0000-000000000001 -> 00010000-0000-03bc-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:09:28,168 INFO [MainThread] Re-planning 0001000c-0000-034e-0000-000000000001 against the current configuration
+2026-12-08 11:09:32,163 INFO [MainThread] Input 106 of 133
+2026-12-08 11:09:32,164 INFO [MainThread] START input 0001000c-0000-034e-0000-000000000001
+2026-12-08 11:09:32,256 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:09:36,152 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:09:42,051 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:09:47,647 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03bd-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:09:49,961 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-110100000001?results=true
+2026-12-08 11:09:53,761 INFO [MainThread] REPOINTED input 0001000c-0000-034e-0000-000000000001 -> 00010000-0000-03bd-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:09:55,538 INFO [MainThread] Re-planning 0001000c-0000-034f-0000-000000000001 against the current configuration
+2026-12-08 11:09:58,875 INFO [MainThread] Input 107 of 133
+2026-12-08 11:09:58,875 INFO [MainThread] START input 0001000c-0000-034f-0000-000000000001
+2026-12-08 11:09:58,974 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:10:02,833 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:10:08,427 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03be-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:10:10,725 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0256-0000-109100000001?results=true
+2026-12-08 11:10:13,841 INFO [MainThread] REPOINTED input 0001000c-0000-034f-0000-000000000001 -> 00010000-0000-03be-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:10:15,618 INFO [MainThread] Re-planning 0001000c-0000-0350-0000-000000000001 against the current configuration
+2026-12-08 11:10:18,948 INFO [MainThread] Input 108 of 133
+2026-12-08 11:10:18,948 INFO [MainThread] START input 0001000c-0000-0350-0000-000000000001
+2026-12-08 11:10:19,060 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:10:22,956 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:10:28,552 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03bf-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:10:30,842 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0256-0000-108400000001?results=true
+2026-12-08 11:10:34,032 INFO [MainThread] REPOINTED input 0001000c-0000-0350-0000-000000000001 -> 00010000-0000-03bf-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:10:35,815 INFO [MainThread] Re-planning 0001000c-0000-0351-0000-000000000001 against the current configuration
+2026-12-08 11:10:39,914 INFO [MainThread] Input 109 of 133
+2026-12-08 11:10:39,914 INFO [MainThread] START input 0001000c-0000-0351-0000-000000000001
+2026-12-08 11:10:40,015 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:10:43,961 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:10:49,661 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:10:55,157 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03c0-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:10:57,580 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-087500000001?results=true
+2026-12-08 11:11:01,775 INFO [MainThread] REPOINTED input 0001000c-0000-0351-0000-000000000001 -> 00010000-0000-03c0-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:11:03,565 INFO [MainThread] Re-planning 0001000c-0000-0352-0000-000000000001 against the current configuration
+2026-12-08 11:11:07,751 INFO [MainThread] Input 110 of 133
+2026-12-08 11:11:07,751 INFO [MainThread] START input 0001000c-0000-0352-0000-000000000001
+2026-12-08 11:11:07,863 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:11:11,706 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:11:17,287 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:11:22,825 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03c1-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:11:25,191 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-086800000001?results=true
+2026-12-08 11:11:29,121 INFO [MainThread] REPOINTED input 0001000c-0000-0352-0000-000000000001 -> 00010000-0000-03c1-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:11:30,901 INFO [MainThread] Re-planning 0001000c-0000-0353-0000-000000000001 against the current configuration
+2026-12-08 11:11:34,957 INFO [MainThread] Input 111 of 133
+2026-12-08 11:11:34,957 INFO [MainThread] START input 0001000c-0000-0353-0000-000000000001
+2026-12-08 11:11:35,051 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:11:38,899 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:11:44,540 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:11:50,044 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03c2-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:11:52,384 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-111500000001?results=true
+2026-12-08 11:11:56,428 INFO [MainThread] REPOINTED input 0001000c-0000-0353-0000-000000000001 -> 00010000-0000-03c2-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:11:58,209 INFO [MainThread] Re-planning 0001000c-0000-0354-0000-000000000001 against the current configuration
+2026-12-08 11:12:01,509 INFO [MainThread] Input 112 of 133
+2026-12-08 11:12:01,509 INFO [MainThread] START input 0001000c-0000-0354-0000-000000000001
+2026-12-08 11:12:01,620 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:12:05,494 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:12:11,041 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03c3-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:12:13,374 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022f-0000-085000000001?results=true
+2026-12-08 11:12:16,608 INFO [MainThread] REPOINTED input 0001000c-0000-0354-0000-000000000001 -> 00010000-0000-03c3-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:12:18,413 INFO [MainThread] Re-planning 0001000c-0000-0355-0000-000000000001 against the current configuration
+2026-12-08 11:12:22,494 INFO [MainThread] Input 113 of 133
+2026-12-08 11:12:22,494 INFO [MainThread] START input 0001000c-0000-0355-0000-000000000001
+2026-12-08 11:12:22,595 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:12:26,547 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:12:32,169 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:12:37,770 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03c4-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:12:40,096 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-112200000001?results=true
+2026-12-08 11:12:44,012 INFO [MainThread] REPOINTED input 0001000c-0000-0355-0000-000000000001 -> 00010000-0000-03c4-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:12:45,801 INFO [MainThread] Re-planning 0001000c-0000-0356-0000-000000000001 against the current configuration
+2026-12-08 11:12:49,842 INFO [MainThread] Input 114 of 133
+2026-12-08 11:12:49,842 INFO [MainThread] START input 0001000c-0000-0356-0000-000000000001
+2026-12-08 11:12:49,942 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:12:53,855 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:12:59,509 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:13:05,019 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03c5-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:13:07,273 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-112300000001?results=true
+2026-12-08 11:13:11,254 INFO [MainThread] REPOINTED input 0001000c-0000-0356-0000-000000000001 -> 00010000-0000-03c5-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:13:13,062 INFO [MainThread] Re-planning 0001000c-0000-0357-0000-000000000001 against the current configuration
+2026-12-08 11:13:17,023 INFO [MainThread] Input 115 of 133
+2026-12-08 11:13:17,023 INFO [MainThread] START input 0001000c-0000-0357-0000-000000000001
+2026-12-08 11:13:17,135 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:13:21,033 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:13:26,672 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:13:32,255 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03c6-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:13:34,626 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-111400000001?results=true
+2026-12-08 11:13:38,817 INFO [MainThread] REPOINTED input 0001000c-0000-0357-0000-000000000001 -> 00010000-0000-03c6-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:13:40,605 INFO [MainThread] Re-planning 0001000c-0000-0358-0000-000000000001 against the current configuration
+2026-12-08 11:13:44,827 INFO [MainThread] Input 116 of 133
+2026-12-08 11:13:44,828 INFO [MainThread] START input 0001000c-0000-0358-0000-000000000001
+2026-12-08 11:13:44,925 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:13:48,810 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:13:54,429 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:14:00,050 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03c7-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:14:02,786 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-085700000001?results=true
+2026-12-08 11:14:06,635 INFO [MainThread] REPOINTED input 0001000c-0000-0358-0000-000000000001 -> 00010000-0000-03c7-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:14:08,409 INFO [MainThread] Re-planning 0001000c-0000-0359-0000-000000000001 against the current configuration
+2026-12-08 11:14:11,740 INFO [MainThread] Input 117 of 133
+2026-12-08 11:14:11,740 INFO [MainThread] START input 0001000c-0000-0359-0000-000000000001
+2026-12-08 11:14:11,851 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:14:15,730 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:14:21,309 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03c8-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:14:23,618 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022e-0000-084500000001?results=true
+2026-12-08 11:14:27,051 INFO [MainThread] REPOINTED input 0001000c-0000-0359-0000-000000000001 -> 00010000-0000-03c8-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:14:28,836 INFO [MainThread] Re-planning 0001000c-0000-035a-0000-000000000001 against the current configuration
+2026-12-08 11:14:32,158 INFO [MainThread] Input 118 of 133
+2026-12-08 11:14:32,158 INFO [MainThread] START input 0001000c-0000-035a-0000-000000000001
+2026-12-08 11:14:32,266 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:14:36,135 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:14:41,791 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03c9-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:14:44,228 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0256-0000-108300000001?results=true
+2026-12-08 11:14:47,513 INFO [MainThread] REPOINTED input 0001000c-0000-035a-0000-000000000001 -> 00010000-0000-03c9-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:14:49,292 INFO [MainThread] Re-planning 0001000c-0000-035b-0000-000000000001 against the current configuration
+2026-12-08 11:14:52,655 INFO [MainThread] Input 119 of 133
+2026-12-08 11:14:52,655 INFO [MainThread] START input 0001000c-0000-035b-0000-000000000001
+2026-12-08 11:14:52,758 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:14:57,760 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:15:03,322 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03ca-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:15:05,624 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022c-0000-083200000001?results=true
+2026-12-08 11:15:08,953 INFO [MainThread] REPOINTED input 0001000c-0000-035b-0000-000000000001 -> 00010000-0000-03ca-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:15:10,738 INFO [MainThread] Re-planning 0001000c-0000-035c-0000-000000000001 against the current configuration
+2026-12-08 11:15:14,075 INFO [MainThread] Input 120 of 133
+2026-12-08 11:15:14,075 INFO [MainThread] START input 0001000c-0000-035c-0000-000000000001
+2026-12-08 11:15:14,171 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:15:18,037 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:15:23,607 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03cb-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:15:26,417 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022d-0000-084200000001?results=true
+2026-12-08 11:15:29,832 INFO [MainThread] REPOINTED input 0001000c-0000-035c-0000-000000000001 -> 00010000-0000-03cb-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:15:31,619 INFO [MainThread] Re-planning 0001000c-0000-035d-0000-000000000001 against the current configuration
+2026-12-08 11:15:34,961 INFO [MainThread] Input 121 of 133
+2026-12-08 11:15:34,961 INFO [MainThread] START input 0001000c-0000-035d-0000-000000000001
+2026-12-08 11:15:35,074 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:15:38,989 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:15:44,600 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03cc-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:15:46,980 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022d-0000-083800000001?results=true
+2026-12-08 11:15:50,300 INFO [MainThread] REPOINTED input 0001000c-0000-035d-0000-000000000001 -> 00010000-0000-03cc-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:15:52,115 INFO [MainThread] Re-planning 0001000c-0000-035f-0000-000000000001 against the current configuration
+2026-12-08 11:15:55,573 INFO [MainThread] Input 122 of 133
+2026-12-08 11:15:55,574 INFO [MainThread] START input 0001000c-0000-035f-0000-000000000001
+2026-12-08 11:15:55,702 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:15:59,663 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:16:05,244 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03cd-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:16:07,651 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022e-0000-084600000001?results=true
+2026-12-08 11:16:10,927 INFO [MainThread] REPOINTED input 0001000c-0000-035f-0000-000000000001 -> 00010000-0000-03cd-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:16:12,755 INFO [MainThread] Input 123 of 133
+2026-12-08 11:16:12,755 INFO [MainThread] START input 0001000c-0000-0360-0000-000000000001
+2026-12-08 11:16:12,862 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:16:16,757 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:16:22,351 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:16:27,894 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03ce-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:16:30,185 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0235-0000-087000000001?results=true
+2026-12-08 11:16:33,369 INFO [MainThread] REPOINTED input 0001000c-0000-0360-0000-000000000001 -> 00010000-0000-03ce-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:16:35,161 INFO [MainThread] Re-planning 0001000c-0000-0361-0000-000000000001 against the current configuration
+2026-12-08 11:16:39,134 INFO [MainThread] Input 124 of 133
+2026-12-08 11:16:39,134 INFO [MainThread] START input 0001000c-0000-0361-0000-000000000001
+2026-12-08 11:16:39,236 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:16:43,070 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:16:48,709 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:16:54,557 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03cf-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:16:56,898 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-111000000001?results=true
+2026-12-08 11:17:00,776 INFO [MainThread] REPOINTED input 0001000c-0000-0361-0000-000000000001 -> 00010000-0000-03cf-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:17:02,557 INFO [MainThread] Re-planning 0001000c-0000-0362-0000-000000000001 against the current configuration
+2026-12-08 11:17:05,918 INFO [MainThread] Input 125 of 133
+2026-12-08 11:17:05,918 INFO [MainThread] START input 0001000c-0000-0362-0000-000000000001
+2026-12-08 11:17:06,018 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:17:09,884 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:17:15,457 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03d0-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:17:17,732 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0230-0000-085400000001?results=true
+2026-12-08 11:17:21,093 INFO [MainThread] REPOINTED input 0001000c-0000-0362-0000-000000000001 -> 00010000-0000-03d0-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:17:22,930 INFO [MainThread] Re-planning 0001000c-0000-0363-0000-000000000001 against the current configuration
+2026-12-08 11:17:26,214 INFO [MainThread] Input 126 of 133
+2026-12-08 11:17:26,214 INFO [MainThread] START input 0001000c-0000-0363-0000-000000000001
+2026-12-08 11:17:26,322 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:17:30,234 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:17:35,788 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03d1-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:17:38,090 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-018e-0000-109500000001?results=true
+2026-12-08 11:17:41,338 INFO [MainThread] REPOINTED input 0001000c-0000-0363-0000-000000000001 -> 00010000-0000-03d1-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:17:43,132 INFO [MainThread] Re-planning 0001000c-0000-0364-0000-000000000001 against the current configuration
+2026-12-08 11:17:46,435 INFO [MainThread] Input 127 of 133
+2026-12-08 11:17:46,435 INFO [MainThread] START input 0001000c-0000-0364-0000-000000000001
+2026-12-08 11:17:46,534 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:17:50,408 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:17:56,015 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03d2-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:17:58,884 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022b-0000-083600000001?results=true
+2026-12-08 11:18:02,109 INFO [MainThread] REPOINTED input 0001000c-0000-0364-0000-000000000001 -> 00010000-0000-03d2-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:18:03,887 INFO [MainThread] Re-planning 0001000c-0000-0365-0000-000000000001 against the current configuration
+2026-12-08 11:18:07,317 INFO [MainThread] Input 128 of 133
+2026-12-08 11:18:07,317 INFO [MainThread] START input 0001000c-0000-0365-0000-000000000001
+2026-12-08 11:18:07,417 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:18:11,282 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:18:16,864 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03d3-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:18:19,500 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022d-0000-084000000001?results=true
+2026-12-08 11:18:22,932 INFO [MainThread] REPOINTED input 0001000c-0000-0365-0000-000000000001 -> 00010000-0000-03d3-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:18:24,731 INFO [MainThread] Re-planning 0001000c-0000-0366-0000-000000000001 against the current configuration
+2026-12-08 11:18:28,910 INFO [MainThread] Input 129 of 133
+2026-12-08 11:18:28,910 INFO [MainThread] START input 0001000c-0000-0366-0000-000000000001
+2026-12-08 11:18:29,035 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:18:32,990 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:18:38,568 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:18:44,175 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03d4-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:18:46,463 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-111800000001?results=true
+2026-12-08 11:18:50,605 INFO [MainThread] REPOINTED input 0001000c-0000-0366-0000-000000000001 -> 00010000-0000-03d4-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:18:52,378 INFO [MainThread] Re-planning 0001000c-0000-0367-0000-000000000001 against the current configuration
+2026-12-08 11:18:55,613 INFO [MainThread] Input 130 of 133
+2026-12-08 11:18:55,613 INFO [MainThread] START input 0001000c-0000-0367-0000-000000000001
+2026-12-08 11:18:55,709 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:18:59,888 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:19:05,456 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03d5-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:19:07,727 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022f-0000-085100000001?results=true
+2026-12-08 11:19:11,155 INFO [MainThread] REPOINTED input 0001000c-0000-0367-0000-000000000001 -> 00010000-0000-03d5-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:19:12,953 INFO [MainThread] Re-planning 0001000c-0000-0368-0000-000000000001 against the current configuration
+2026-12-08 11:19:16,422 INFO [MainThread] Input 131 of 133
+2026-12-08 11:19:16,422 INFO [MainThread] START input 0001000c-0000-0368-0000-000000000001
+2026-12-08 11:19:16,542 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:19:20,611 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:19:26,217 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03d6-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:19:28,538 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022c-0000-082800000001?results=true
+2026-12-08 11:19:31,787 INFO [MainThread] REPOINTED input 0001000c-0000-0368-0000-000000000001 -> 00010000-0000-03d6-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:19:33,581 INFO [MainThread] Re-planning 0001000c-0000-0369-0000-000000000001 against the current configuration
+2026-12-08 11:19:37,616 INFO [MainThread] Input 132 of 133
+2026-12-08 11:19:37,616 INFO [MainThread] START input 0001000c-0000-0369-0000-000000000001
+2026-12-08 11:19:37,728 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:19:41,625 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:19:47,296 INFO [MainThread] POST /api/v2/AppSettings/Xgress/igmp?results=true
+2026-12-08 11:19:52,854 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03d7-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:19:55,191 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-0259-0000-087100000001?results=true
+2026-12-08 11:19:59,235 INFO [MainThread] REPOINTED input 0001000c-0000-0369-0000-000000000001 -> 00010000-0000-03d7-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:20:01,014 INFO [MainThread] Re-planning 0001000c-0000-036a-0000-000000000001 against the current configuration
+2026-12-08 11:20:04,312 INFO [MainThread] Input 133 of 133
+2026-12-08 11:20:04,312 INFO [MainThread] START input 0001000c-0000-036a-0000-000000000001
+2026-12-08 11:20:04,414 INFO [MainThread] POST /api/v2/Sources?results=true
+2026-12-08 11:20:08,293 INFO [MainThread] POST /api/v2/InputServices?results=true
+2026-12-08 11:20:13,886 WARNING [MainThread] Stream check SKIPPED for 00010000-0000-03d8-0000-000000000001 (--skip-stream-check)
+2026-12-08 11:20:16,168 INFO [MainThread] PUT /api/v3/OutputServiceRoutings/00010006-0000-022d-0000-083700000001?results=true
+2026-12-08 11:20:19,486 INFO [MainThread] REPOINTED input 0001000c-0000-036a-0000-000000000001 -> 00010000-0000-03d8-0000-000000000001 (original deleted after the final reference check)
+2026-12-08 11:20:21,292 INFO [MainThread] Verifying that no references remain to 133 original inputs before deleting them
+2026-12-08 11:20:36,698 INFO [migrate_3] Read 1/9 API collections
+2026-12-08 11:20:52,388 INFO [migrate_2] Read 7/9 API collections
+2026-12-08 11:20:58,750 INFO [MainThread] Read 9 API collections in 37s
+2026-12-08 11:21:00,627 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0144-0000-000100000001
+2026-12-08 11:21:03,090 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0144-0000-000000000001
+2026-12-08 11:21:06,948 INFO [MainThread] SUCCESS input 0001000c-0000-0144-0000-000000000001 -> 00010000-0000-0228-0000-000000000001
+2026-12-08 11:21:10,568 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0192-0000-000100000001
+2026-12-08 11:21:12,670 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0192-0000-000000000001
+2026-12-08 11:21:16,531 INFO [MainThread] SUCCESS input 0001000c-0000-0192-0000-000000000001 -> 00010000-0000-02de-0000-000000000001
+2026-12-08 11:21:20,194 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0207-0000-000100000001
+2026-12-08 11:21:22,303 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0207-0000-000000000001
+2026-12-08 11:21:26,067 INFO [MainThread] SUCCESS input 0001000c-0000-0207-0000-000000000001 -> 00010000-0000-02df-0000-000000000001
+2026-12-08 11:21:29,744 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0208-0000-000100000001
+2026-12-08 11:21:31,787 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0208-0000-000000000001
+2026-12-08 11:21:35,577 INFO [MainThread] SUCCESS input 0001000c-0000-0208-0000-000000000001 -> 00010000-0000-02e0-0000-000000000001
+2026-12-08 11:21:39,376 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0209-0000-000100000001
+2026-12-08 11:21:41,545 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0209-0000-000000000001
+2026-12-08 11:21:45,372 INFO [MainThread] SUCCESS input 0001000c-0000-0209-0000-000000000001 -> 00010000-0000-02e1-0000-000000000001
+2026-12-08 11:21:49,055 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-020a-0000-000100000001
+2026-12-08 11:21:51,134 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-020a-0000-000000000001
+2026-12-08 11:21:54,967 INFO [MainThread] SUCCESS input 0001000c-0000-020a-0000-000000000001 -> 00010000-0000-02e2-0000-000000000001
+2026-12-08 11:21:58,651 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-020d-0000-000100000001
+2026-12-08 11:22:00,749 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-020d-0000-000000000001
+2026-12-08 11:22:04,521 INFO [MainThread] SUCCESS input 0001000c-0000-020d-0000-000000000001 -> 00010000-0000-02e3-0000-000000000001
+2026-12-08 11:22:08,160 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-022e-0000-000100000001
+2026-12-08 11:22:10,233 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-022e-0000-000000000001
+2026-12-08 11:22:14,030 INFO [MainThread] SUCCESS input 0001000c-0000-022e-0000-000000000001 -> 00010000-0000-02e4-0000-000000000001
+2026-12-08 11:22:17,697 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0252-0000-000100000001
+2026-12-08 11:22:19,770 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0252-0000-000000000001
+2026-12-08 11:22:23,568 INFO [MainThread] SUCCESS input 0001000c-0000-0252-0000-000000000001 -> 00010000-0000-02e5-0000-000000000001
+2026-12-08 11:22:27,221 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0253-0000-000100000001
+2026-12-08 11:22:29,305 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0253-0000-000000000001
+2026-12-08 11:22:33,168 INFO [MainThread] SUCCESS input 0001000c-0000-0253-0000-000000000001 -> 00010000-0000-02e6-0000-000000000001
+2026-12-08 11:22:36,811 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0255-0000-000100000001
+2026-12-08 11:22:38,883 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0255-0000-000000000001
+2026-12-08 11:22:42,687 INFO [MainThread] SUCCESS input 0001000c-0000-0255-0000-000000000001 -> 00010000-0000-02e7-0000-000000000001
+2026-12-08 11:22:46,365 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0256-0000-000100000001
+2026-12-08 11:22:48,413 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0256-0000-000000000001
+2026-12-08 11:22:52,199 INFO [MainThread] SUCCESS input 0001000c-0000-0256-0000-000000000001 -> 00010000-0000-02e8-0000-000000000001
+2026-12-08 11:22:55,833 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0257-0000-000100000001
+2026-12-08 11:22:57,944 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0257-0000-000000000001
+2026-12-08 11:23:01,683 INFO [MainThread] SUCCESS input 0001000c-0000-0257-0000-000000000001 -> 00010000-0000-02e9-0000-000000000001
+2026-12-08 11:23:05,333 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0258-0000-000100000001
+2026-12-08 11:23:07,385 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0258-0000-000000000001
+2026-12-08 11:23:11,145 INFO [MainThread] SUCCESS input 0001000c-0000-0258-0000-000000000001 -> 00010000-0000-02ea-0000-000000000001
+2026-12-08 11:23:14,896 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0259-0000-000100000001
+2026-12-08 11:23:16,983 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0259-0000-000000000001
+2026-12-08 11:23:20,934 INFO [MainThread] SUCCESS input 0001000c-0000-0259-0000-000000000001 -> 00010000-0000-02eb-0000-000000000001
+2026-12-08 11:23:24,868 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-025a-0000-000100000001
+2026-12-08 11:23:27,516 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-025a-0000-000000000001
+2026-12-08 11:23:31,547 INFO [MainThread] SUCCESS input 0001000c-0000-025a-0000-000000000001 -> 00010000-0000-02ec-0000-000000000001
+2026-12-08 11:23:35,322 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-025b-0000-000100000001
+2026-12-08 11:23:37,425 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-025b-0000-000000000001
+2026-12-08 11:23:41,272 INFO [MainThread] SUCCESS input 0001000c-0000-025b-0000-000000000001 -> 00010000-0000-02ed-0000-000000000001
+2026-12-08 11:23:44,970 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-025c-0000-000100000001
+2026-12-08 11:23:47,091 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-025c-0000-000000000001
+2026-12-08 11:23:50,976 INFO [MainThread] SUCCESS input 0001000c-0000-025c-0000-000000000001 -> 00010000-0000-02ee-0000-000000000001
+2026-12-08 11:23:54,711 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-025e-0000-000100000001
+2026-12-08 11:23:56,867 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-025e-0000-000000000001
+2026-12-08 11:24:00,761 INFO [MainThread] SUCCESS input 0001000c-0000-025e-0000-000000000001 -> 00010000-0000-02ef-0000-000000000001
+2026-12-08 11:24:04,450 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0260-0000-000100000001
+2026-12-08 11:24:06,554 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0260-0000-000000000001
+2026-12-08 11:24:10,368 INFO [MainThread] SUCCESS input 0001000c-0000-0260-0000-000000000001 -> 00010000-0000-02f0-0000-000000000001
+2026-12-08 11:24:14,046 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0263-0000-000100000001
+2026-12-08 11:24:16,140 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0263-0000-000000000001
+2026-12-08 11:24:19,974 INFO [MainThread] SUCCESS input 0001000c-0000-0263-0000-000000000001 -> 00010000-0000-02f1-0000-000000000001
+2026-12-08 11:24:23,691 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0264-0000-000100000001
+2026-12-08 11:24:25,773 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0264-0000-000000000001
+2026-12-08 11:24:30,047 INFO [MainThread] SUCCESS input 0001000c-0000-0264-0000-000000000001 -> 00010000-0000-02f9-0000-000000000001
+2026-12-08 11:24:33,720 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0265-0000-000100000001
+2026-12-08 11:24:35,804 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0265-0000-000000000001
+2026-12-08 11:24:39,642 INFO [MainThread] SUCCESS input 0001000c-0000-0265-0000-000000000001 -> 00010000-0000-036b-0000-000000000001
+2026-12-08 11:24:43,335 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0266-0000-000100000001
+2026-12-08 11:24:45,451 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0266-0000-000000000001
+2026-12-08 11:24:49,490 INFO [MainThread] SUCCESS input 0001000c-0000-0266-0000-000000000001 -> 00010000-0000-036c-0000-000000000001
+2026-12-08 11:24:54,060 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0267-0000-000100000001
+2026-12-08 11:24:56,320 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0267-0000-000000000001
+2026-12-08 11:25:00,137 INFO [MainThread] SUCCESS input 0001000c-0000-0267-0000-000000000001 -> 00010000-0000-036d-0000-000000000001
+2026-12-08 11:25:03,817 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0268-0000-000100000001
+2026-12-08 11:25:05,884 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0268-0000-000000000001
+2026-12-08 11:25:09,682 INFO [MainThread] SUCCESS input 0001000c-0000-0268-0000-000000000001 -> 00010000-0000-036e-0000-000000000001
+2026-12-08 11:25:13,350 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-026b-0000-000100000001
+2026-12-08 11:25:15,491 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-026b-0000-000000000001
+2026-12-08 11:25:19,334 INFO [MainThread] SUCCESS input 0001000c-0000-026b-0000-000000000001 -> 00010000-0000-036f-0000-000000000001
+2026-12-08 11:25:23,042 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-026c-0000-000100000001
+2026-12-08 11:25:25,173 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-026c-0000-000000000001
+2026-12-08 11:25:29,020 INFO [MainThread] SUCCESS input 0001000c-0000-026c-0000-000000000001 -> 00010000-0000-0370-0000-000000000001
+2026-12-08 11:25:32,702 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-026d-0000-000100000001
+2026-12-08 11:25:34,792 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-026d-0000-000000000001
+2026-12-08 11:25:38,583 INFO [MainThread] SUCCESS input 0001000c-0000-026d-0000-000000000001 -> 00010000-0000-0371-0000-000000000001
+2026-12-08 11:25:42,257 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-026e-0000-000100000001
+2026-12-08 11:25:44,334 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-026e-0000-000000000001
+2026-12-08 11:25:48,231 INFO [MainThread] SUCCESS input 0001000c-0000-026e-0000-000000000001 -> 00010000-0000-0372-0000-000000000001
+2026-12-08 11:25:51,899 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-026f-0000-000100000001
+2026-12-08 11:25:53,999 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-026f-0000-000000000001
+2026-12-08 11:25:57,846 INFO [MainThread] SUCCESS input 0001000c-0000-026f-0000-000000000001 -> 00010000-0000-0373-0000-000000000001
+2026-12-08 11:26:01,514 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0270-0000-000100000001
+2026-12-08 11:26:03,613 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0270-0000-000000000001
+2026-12-08 11:26:07,457 INFO [MainThread] SUCCESS input 0001000c-0000-0270-0000-000000000001 -> 00010000-0000-0374-0000-000000000001
+2026-12-08 11:26:11,199 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0281-0000-000100000001
+2026-12-08 11:26:13,326 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0281-0000-000000000001
+2026-12-08 11:26:17,169 INFO [MainThread] SUCCESS input 0001000c-0000-0281-0000-000000000001 -> 00010000-0000-0375-0000-000000000001
+2026-12-08 11:26:20,862 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0306-0000-000100000001
+2026-12-08 11:26:22,962 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0306-0000-000000000001
+2026-12-08 11:26:26,759 INFO [MainThread] SUCCESS input 0001000c-0000-0306-0000-000000000001 -> 00010000-0000-0376-0000-000000000001
+2026-12-08 11:26:30,448 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0307-0000-000100000001
+2026-12-08 11:26:32,509 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0307-0000-000000000001
+2026-12-08 11:26:36,322 INFO [MainThread] SUCCESS input 0001000c-0000-0307-0000-000000000001 -> 00010000-0000-0377-0000-000000000001
+2026-12-08 11:26:39,981 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0308-0000-000100000001
+2026-12-08 11:26:42,047 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0308-0000-000000000001
+2026-12-08 11:26:45,852 INFO [MainThread] SUCCESS input 0001000c-0000-0308-0000-000000000001 -> 00010000-0000-0378-0000-000000000001
+2026-12-08 11:26:49,524 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0309-0000-000100000001
+2026-12-08 11:26:51,614 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0309-0000-000000000001
+2026-12-08 11:26:55,436 INFO [MainThread] SUCCESS input 0001000c-0000-0309-0000-000000000001 -> 00010000-0000-0379-0000-000000000001
+2026-12-08 11:26:59,126 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-030a-0000-001900000001
+2026-12-08 11:27:01,214 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-030a-0000-000000000001
+2026-12-08 11:27:05,063 INFO [MainThread] SUCCESS input 0001000c-0000-030a-0000-000000000001 -> 00010000-0000-037a-0000-000000000001
+2026-12-08 11:27:08,778 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-030b-0000-000b00000001
+2026-12-08 11:27:10,952 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-030b-0000-000000000001
+2026-12-08 11:27:14,788 INFO [MainThread] SUCCESS input 0001000c-0000-030b-0000-000000000001 -> 00010000-0000-037b-0000-000000000001
+2026-12-08 11:27:18,475 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-030c-0000-002800000001
+2026-12-08 11:27:20,594 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-030c-0000-000000000001
+2026-12-08 11:27:24,425 INFO [MainThread] SUCCESS input 0001000c-0000-030c-0000-000000000001 -> 00010000-0000-037c-0000-000000000001
+2026-12-08 11:27:28,117 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-030d-0000-000100000001
+2026-12-08 11:27:30,077 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-4
+2026-12-08 11:27:32,145 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-030d-0000-000000000001
+2026-12-08 11:27:35,958 INFO [MainThread] SUCCESS input 0001000c-0000-030d-0000-000000000001 -> 00010000-0000-037d-0000-000000000001
+2026-12-08 11:27:39,610 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-030e-0000-023f00000001
+2026-12-08 11:27:41,637 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-7-103
+2026-12-08 11:27:43,750 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-030e-0000-000000000001
+2026-12-08 11:27:47,623 INFO [MainThread] SUCCESS input 0001000c-0000-030e-0000-000000000001 -> 00010000-0000-037e-0000-000000000001
+2026-12-08 11:27:51,282 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-030f-0000-000c00000001
+2026-12-08 11:27:53,250 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-36
+2026-12-08 11:27:55,357 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-030f-0000-000000000001
+2026-12-08 11:27:59,236 INFO [MainThread] SUCCESS input 0001000c-0000-030f-0000-000000000001 -> 00010000-0000-037f-0000-000000000001
+2026-12-08 11:28:02,957 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0310-0000-003f00000001
+2026-12-08 11:28:04,948 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-53
+2026-12-08 11:28:07,039 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0310-0000-000000000001
+2026-12-08 11:28:10,904 INFO [MainThread] SUCCESS input 0001000c-0000-0310-0000-000000000001 -> 00010000-0000-0380-0000-000000000001
+2026-12-08 11:28:14,606 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0311-0000-001a00000001
+2026-12-08 11:28:16,605 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-29
+2026-12-08 11:28:18,755 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0311-0000-000000000001
+2026-12-08 11:28:22,704 INFO [MainThread] SUCCESS input 0001000c-0000-0311-0000-000000000001 -> 00010000-0000-0381-0000-000000000001
+2026-12-08 11:28:26,363 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0312-0000-002f00000001
+2026-12-08 11:28:28,374 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-50
+2026-12-08 11:28:30,507 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0312-0000-000000000001
+2026-12-08 11:28:34,347 INFO [MainThread] SUCCESS input 0001000c-0000-0312-0000-000000000001 -> 00010000-0000-0382-0000-000000000001
+2026-12-08 11:28:38,021 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0313-0000-003d00000001
+2026-12-08 11:28:39,973 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-42
+2026-12-08 11:28:42,039 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0313-0000-000000000001
+2026-12-08 11:28:45,883 INFO [MainThread] SUCCESS input 0001000c-0000-0313-0000-000000000001 -> 00010000-0000-0383-0000-000000000001
+2026-12-08 11:28:49,566 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0314-0000-001700000001
+2026-12-08 11:28:51,547 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-25
+2026-12-08 11:28:53,637 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0314-0000-000000000001
+2026-12-08 11:28:57,474 INFO [MainThread] SUCCESS input 0001000c-0000-0314-0000-000000000001 -> 00010000-0000-0384-0000-000000000001
+2026-12-08 11:29:01,152 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0315-0000-001600000001
+2026-12-08 11:29:03,147 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-26
+2026-12-08 11:29:05,236 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0315-0000-000000000001
+2026-12-08 11:29:09,048 INFO [MainThread] SUCCESS input 0001000c-0000-0315-0000-000000000001 -> 00010000-0000-0385-0000-000000000001
+2026-12-08 11:29:12,723 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0316-0000-000400000001
+2026-12-08 11:29:14,703 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-7
+2026-12-08 11:29:16,790 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0316-0000-000000000001
+2026-12-08 11:29:20,656 INFO [MainThread] SUCCESS input 0001000c-0000-0316-0000-000000000001 -> 00010000-0000-0386-0000-000000000001
+2026-12-08 11:29:24,301 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0317-0000-000a00000001
+2026-12-08 11:29:26,270 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-34
+2026-12-08 11:29:28,365 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0317-0000-000000000001
+2026-12-08 11:29:32,165 INFO [MainThread] SUCCESS input 0001000c-0000-0317-0000-000000000001 -> 00010000-0000-0387-0000-000000000001
+2026-12-08 11:29:35,835 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0318-0000-001e00000001
+2026-12-08 11:29:37,824 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-39
+2026-12-08 11:29:39,973 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0318-0000-000000000001
+2026-12-08 11:29:43,768 INFO [MainThread] SUCCESS input 0001000c-0000-0318-0000-000000000001 -> 00010000-0000-0388-0000-000000000001
+2026-12-08 11:29:47,475 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0319-0000-002e00000001
+2026-12-08 11:29:49,446 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-47
+2026-12-08 11:29:51,543 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0319-0000-000000000001
+2026-12-08 11:29:55,326 INFO [MainThread] SUCCESS input 0001000c-0000-0319-0000-000000000001 -> 00010000-0000-0389-0000-000000000001
+2026-12-08 11:29:59,049 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-031a-0000-001000000001
+2026-12-08 11:30:01,011 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-18
+2026-12-08 11:30:03,086 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-031a-0000-000000000001
+2026-12-08 11:30:06,890 INFO [MainThread] SUCCESS input 0001000c-0000-031a-0000-000000000001 -> 00010000-0000-038a-0000-000000000001
+2026-12-08 11:30:10,537 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-031b-0000-001c00000001
+2026-12-08 11:30:12,486 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-11
+2026-12-08 11:30:14,590 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-031b-0000-000000000001
+2026-12-08 11:30:18,411 INFO [MainThread] SUCCESS input 0001000c-0000-031b-0000-000000000001 -> 00010000-0000-038b-0000-000000000001
+2026-12-08 11:30:22,077 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-031c-0000-000100000001
+2026-12-08 11:30:24,156 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-031c-0000-000000000001
+2026-12-08 11:30:28,104 INFO [MainThread] SUCCESS input 0001000c-0000-031c-0000-000000000001 -> 00010000-0000-038c-0000-000000000001
+2026-12-08 11:30:31,846 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-031d-0000-000100000001
+2026-12-08 11:30:33,928 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-031d-0000-000000000001
+2026-12-08 11:30:37,769 INFO [MainThread] SUCCESS input 0001000c-0000-031d-0000-000000000001 -> 00010000-0000-038d-0000-000000000001
+2026-12-08 11:30:41,431 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-031e-0000-000f00000001
+2026-12-08 11:30:43,432 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-10
+2026-12-08 11:30:46,071 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-031e-0000-000000000001
+2026-12-08 11:30:49,880 INFO [MainThread] SUCCESS input 0001000c-0000-031e-0000-000000000001 -> 00010000-0000-038e-0000-000000000001
+2026-12-08 11:30:53,573 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-031f-0000-001d00000001
+2026-12-08 11:30:55,629 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-31
+2026-12-08 11:30:57,791 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-031f-0000-000000000001
+2026-12-08 11:31:01,666 INFO [MainThread] SUCCESS input 0001000c-0000-031f-0000-000000000001 -> 00010000-0000-038f-0000-000000000001
+2026-12-08 11:31:05,339 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0320-0000-000100000001
+2026-12-08 11:31:07,407 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0320-0000-000000000001
+2026-12-08 11:31:11,179 INFO [MainThread] SUCCESS input 0001000c-0000-0320-0000-000000000001 -> 00010000-0000-0390-0000-000000000001
+2026-12-08 11:31:14,859 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0321-0000-000100000001
+2026-12-08 11:31:16,930 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0321-0000-000000000001
+2026-12-08 11:31:20,764 INFO [MainThread] SUCCESS input 0001000c-0000-0321-0000-000000000001 -> 00010000-0000-0391-0000-000000000001
+2026-12-08 11:31:24,446 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0322-0000-000100000001
+2026-12-08 11:31:26,547 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0322-0000-000000000001
+2026-12-08 11:31:30,404 INFO [MainThread] SUCCESS input 0001000c-0000-0322-0000-000000000001 -> 00010000-0000-0392-0000-000000000001
+2026-12-08 11:31:34,106 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0323-0000-000e00000001
+2026-12-08 11:31:36,076 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-37
+2026-12-08 11:31:38,182 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0323-0000-000000000001
+2026-12-08 11:31:41,988 INFO [MainThread] SUCCESS input 0001000c-0000-0323-0000-000000000001 -> 00010000-0000-0393-0000-000000000001
+2026-12-08 11:31:45,683 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0324-0000-000100000001
+2026-12-08 11:31:47,769 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0324-0000-000000000001
+2026-12-08 11:31:51,613 INFO [MainThread] SUCCESS input 0001000c-0000-0324-0000-000000000001 -> 00010000-0000-0394-0000-000000000001
+2026-12-08 11:31:55,334 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0325-0000-000100000001
+2026-12-08 11:31:57,447 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0325-0000-000000000001
+2026-12-08 11:32:01,234 INFO [MainThread] SUCCESS input 0001000c-0000-0325-0000-000000000001 -> 00010000-0000-0395-0000-000000000001
+2026-12-08 11:32:04,896 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0326-0000-003c00000001
+2026-12-08 11:32:06,882 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-41
+2026-12-08 11:32:08,952 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0326-0000-000000000001
+2026-12-08 11:32:12,825 INFO [MainThread] SUCCESS input 0001000c-0000-0326-0000-000000000001 -> 00010000-0000-0396-0000-000000000001
+2026-12-08 11:32:16,475 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0327-0000-000100000001
+2026-12-08 11:32:18,555 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0327-0000-000000000001
+2026-12-08 11:32:22,434 INFO [MainThread] SUCCESS input 0001000c-0000-0327-0000-000000000001 -> 00010000-0000-0397-0000-000000000001
+2026-12-08 11:32:26,096 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0328-0000-000100000001
+2026-12-08 11:32:28,211 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0328-0000-000000000001
+2026-12-08 11:32:32,006 INFO [MainThread] SUCCESS input 0001000c-0000-0328-0000-000000000001 -> 00010000-0000-0398-0000-000000000001
+2026-12-08 11:32:35,723 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0329-0000-000100000001
+2026-12-08 11:32:37,840 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0329-0000-000000000001
+2026-12-08 11:32:41,655 INFO [MainThread] SUCCESS input 0001000c-0000-0329-0000-000000000001 -> 00010000-0000-0399-0000-000000000001
+2026-12-08 11:32:45,452 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-032a-0000-000000000001
+2026-12-08 11:32:49,263 INFO [MainThread] SUCCESS input 0001000c-0000-032a-0000-000000000001 -> 00010000-0000-039a-0000-000000000001
+2026-12-08 11:32:52,974 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-032b-0000-000500000001
+2026-12-08 11:32:54,953 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-27
+2026-12-08 11:32:57,051 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-032b-0000-000000000001
+2026-12-08 11:33:00,884 INFO [MainThread] SUCCESS input 0001000c-0000-032b-0000-000000000001 -> 00010000-0000-039b-0000-000000000001
+2026-12-08 11:33:04,564 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-032c-0000-002500000001
+2026-12-08 11:33:06,555 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-9
+2026-12-08 11:33:08,645 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-032c-0000-000000000001
+2026-12-08 11:33:12,533 INFO [MainThread] SUCCESS input 0001000c-0000-032c-0000-000000000001 -> 00010000-0000-039c-0000-000000000001
+2026-12-08 11:33:16,210 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-032d-0000-000100000001
+2026-12-08 11:33:18,310 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-032d-0000-000000000001
+2026-12-08 11:33:22,127 INFO [MainThread] SUCCESS input 0001000c-0000-032d-0000-000000000001 -> 00010000-0000-039d-0000-000000000001
+2026-12-08 11:33:25,801 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-032e-0000-002d00000001
+2026-12-08 11:33:27,788 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-46
+2026-12-08 11:33:30,423 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-032e-0000-000000000001
+2026-12-08 11:33:34,250 INFO [MainThread] SUCCESS input 0001000c-0000-032e-0000-000000000001 -> 00010000-0000-039e-0000-000000000001
+2026-12-08 11:33:37,945 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-032f-0000-000100000001
+2026-12-08 11:33:40,079 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-032f-0000-000000000001
+2026-12-08 11:33:43,913 INFO [MainThread] SUCCESS input 0001000c-0000-032f-0000-000000000001 -> 00010000-0000-039f-0000-000000000001
+2026-12-08 11:33:47,608 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0330-0000-000100000001
+2026-12-08 11:33:49,758 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0330-0000-000000000001
+2026-12-08 11:33:53,621 INFO [MainThread] SUCCESS input 0001000c-0000-0330-0000-000000000001 -> 00010000-0000-03a0-0000-000000000001
+2026-12-08 11:33:57,272 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0331-0000-003f00000001
+2026-12-08 11:33:59,276 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-44
+2026-12-08 11:34:01,393 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0331-0000-000000000001
+2026-12-08 11:34:05,192 INFO [MainThread] SUCCESS input 0001000c-0000-0331-0000-000000000001 -> 00010000-0000-0171-0000-000000000001
+2026-12-08 11:34:08,861 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0332-0000-000100000001
+2026-12-08 11:34:10,938 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0332-0000-000000000001
+2026-12-08 11:34:14,749 INFO [MainThread] SUCCESS input 0001000c-0000-0332-0000-000000000001 -> 00010000-0000-03a1-0000-000000000001
+2026-12-08 11:34:18,414 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0333-0000-000100000001
+2026-12-08 11:34:20,531 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0333-0000-000000000001
+2026-12-08 11:34:24,340 INFO [MainThread] SUCCESS input 0001000c-0000-0333-0000-000000000001 -> 00010000-0000-03a2-0000-000000000001
+2026-12-08 11:34:28,039 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0334-0000-000100000001
+2026-12-08 11:34:30,168 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0334-0000-000000000001
+2026-12-08 11:34:33,976 INFO [MainThread] SUCCESS input 0001000c-0000-0334-0000-000000000001 -> 00010000-0000-03a3-0000-000000000001
+2026-12-08 11:34:37,639 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0335-0000-000d00000001
+2026-12-08 11:34:39,613 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-33
+2026-12-08 11:34:41,670 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0335-0000-000000000001
+2026-12-08 11:34:45,509 INFO [MainThread] SUCCESS input 0001000c-0000-0335-0000-000000000001 -> 00010000-0000-03a4-0000-000000000001
+2026-12-08 11:34:49,247 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0336-0000-001100000001
+2026-12-08 11:34:51,263 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-19
+2026-12-08 11:34:54,085 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0336-0000-000000000001
+2026-12-08 11:34:57,985 INFO [MainThread] SUCCESS input 0001000c-0000-0336-0000-000000000001 -> 00010000-0000-03a5-0000-000000000001
+2026-12-08 11:35:01,667 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0337-0000-000100000001
+2026-12-08 11:35:03,873 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0337-0000-000000000001
+2026-12-08 11:35:07,745 INFO [MainThread] SUCCESS input 0001000c-0000-0337-0000-000000000001 -> 00010000-0000-03a6-0000-000000000001
+2026-12-08 11:35:11,409 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0338-0000-000600000001
+2026-12-08 11:35:13,396 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-16
+2026-12-08 11:35:15,499 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0338-0000-000000000001
+2026-12-08 11:35:19,334 INFO [MainThread] SUCCESS input 0001000c-0000-0338-0000-000000000001 -> 00010000-0000-03a7-0000-000000000001
+2026-12-08 11:35:22,986 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0339-0000-000100000001
+2026-12-08 11:35:25,066 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0339-0000-000000000001
+2026-12-08 11:35:28,904 INFO [MainThread] SUCCESS input 0001000c-0000-0339-0000-000000000001 -> 00010000-0000-03a8-0000-000000000001
+2026-12-08 11:35:32,571 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-033a-0000-003e00000001
+2026-12-08 11:35:34,536 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-43
+2026-12-08 11:35:36,620 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-033a-0000-000000000001
+2026-12-08 11:35:40,438 INFO [MainThread] SUCCESS input 0001000c-0000-033a-0000-000000000001 -> 00010000-0000-03a9-0000-000000000001
+2026-12-08 11:35:44,102 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-033b-0000-000100000001
+2026-12-08 11:35:46,231 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-033b-0000-000000000001
+2026-12-08 11:35:50,054 INFO [MainThread] SUCCESS input 0001000c-0000-033b-0000-000000000001 -> 00010000-0000-03aa-0000-000000000001
+2026-12-08 11:35:53,713 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-033c-0000-000200000001
+2026-12-08 11:35:55,748 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-2
+2026-12-08 11:35:57,855 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-033c-0000-000000000001
+2026-12-08 11:36:01,668 INFO [MainThread] SUCCESS input 0001000c-0000-033c-0000-000000000001 -> 00010000-0000-03ab-0000-000000000001
+2026-12-08 11:36:05,385 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-033d-0000-000700000001
+2026-12-08 11:36:07,451 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-6
+2026-12-08 11:36:09,647 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-033d-0000-000000000001
+2026-12-08 11:36:13,558 INFO [MainThread] SUCCESS input 0001000c-0000-033d-0000-000000000001 -> 00010000-0000-03ac-0000-000000000001
+2026-12-08 11:36:17,232 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-033e-0000-000300000001
+2026-12-08 11:36:19,208 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-3
+2026-12-08 11:36:21,342 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-033e-0000-000000000001
+2026-12-08 11:36:25,197 INFO [MainThread] SUCCESS input 0001000c-0000-033e-0000-000000000001 -> 00010000-0000-03ad-0000-000000000001
+2026-12-08 11:36:28,867 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-033f-0000-003100000001
+2026-12-08 11:36:30,824 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-49
+2026-12-08 11:36:32,912 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-033f-0000-000000000001
+2026-12-08 11:36:36,715 INFO [MainThread] SUCCESS input 0001000c-0000-033f-0000-000000000001 -> 00010000-0000-03ae-0000-000000000001
+2026-12-08 11:36:40,379 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0340-0000-002b00000001
+2026-12-08 11:36:42,351 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-38
+2026-12-08 11:36:44,451 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0340-0000-000000000001
+2026-12-08 11:36:48,249 INFO [MainThread] SUCCESS input 0001000c-0000-0340-0000-000000000001 -> 00010000-0000-03af-0000-000000000001
+2026-12-08 11:36:51,922 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0341-0000-000100000001
+2026-12-08 11:36:54,026 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0341-0000-000000000001
+2026-12-08 11:36:57,870 INFO [MainThread] SUCCESS input 0001000c-0000-0341-0000-000000000001 -> 00010000-0000-03b0-0000-000000000001
+2026-12-08 11:37:01,522 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0342-0000-000100000001
+2026-12-08 11:37:03,668 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0342-0000-000000000001
+2026-12-08 11:37:07,575 INFO [MainThread] SUCCESS input 0001000c-0000-0342-0000-000000000001 -> 00010000-0000-03b1-0000-000000000001
+2026-12-08 11:37:11,223 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0343-0000-000100000001
+2026-12-08 11:37:13,328 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0343-0000-000000000001
+2026-12-08 11:37:17,134 INFO [MainThread] SUCCESS input 0001000c-0000-0343-0000-000000000001 -> 00010000-0000-03b2-0000-000000000001
+2026-12-08 11:37:21,582 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0344-0000-001b00000001
+2026-12-08 11:37:23,679 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-30
+2026-12-08 11:37:27,993 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0344-0000-000000000001
+2026-12-08 11:37:32,977 INFO [MainThread] SUCCESS input 0001000c-0000-0344-0000-000000000001 -> 00010000-0000-03b3-0000-000000000001
+2026-12-08 11:37:36,796 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0345-0000-001300000001
+2026-12-08 11:37:38,997 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-23
+2026-12-08 11:37:41,285 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0345-0000-000000000001
+2026-12-08 11:37:45,220 INFO [MainThread] SUCCESS input 0001000c-0000-0345-0000-000000000001 -> 00010000-0000-03b4-0000-000000000001
+2026-12-08 11:37:49,622 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0346-0000-000100000001
+2026-12-08 11:37:51,826 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0346-0000-000000000001
+2026-12-08 11:37:55,924 INFO [MainThread] SUCCESS input 0001000c-0000-0346-0000-000000000001 -> 00010000-0000-03b5-0000-000000000001
+2026-12-08 11:38:00,086 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0347-0000-000100000001
+2026-12-08 11:38:02,300 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0347-0000-000000000001
+2026-12-08 11:38:06,191 INFO [MainThread] SUCCESS input 0001000c-0000-0347-0000-000000000001 -> 00010000-0000-03b6-0000-000000000001
+2026-12-08 11:38:09,990 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0348-0000-000100000001
+2026-12-08 11:38:12,209 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0348-0000-000000000001
+2026-12-08 11:38:16,112 INFO [MainThread] SUCCESS input 0001000c-0000-0348-0000-000000000001 -> 00010000-0000-03b7-0000-000000000001
+2026-12-08 11:38:19,889 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0349-0000-000100000001
+2026-12-08 11:38:22,023 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0349-0000-000000000001
+2026-12-08 11:38:25,906 INFO [MainThread] SUCCESS input 0001000c-0000-0349-0000-000000000001 -> 00010000-0000-03b8-0000-000000000001
+2026-12-08 11:38:29,638 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-034a-0000-000100000001
+2026-12-08 11:38:31,757 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-034a-0000-000000000001
+2026-12-08 11:38:35,723 INFO [MainThread] SUCCESS input 0001000c-0000-034a-0000-000000000001 -> 00010000-0000-03b9-0000-000000000001
+2026-12-08 11:38:39,403 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-034b-0000-002000000001
+2026-12-08 11:38:41,410 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-14
+2026-12-08 11:38:43,557 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-034b-0000-000000000001
+2026-12-08 11:38:47,555 INFO [MainThread] SUCCESS input 0001000c-0000-034b-0000-000000000001 -> 00010000-0000-03ba-0000-000000000001
+2026-12-08 11:38:51,291 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-034c-0000-000100000001
+2026-12-08 11:38:53,397 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-034c-0000-000000000001
+2026-12-08 11:38:57,345 INFO [MainThread] SUCCESS input 0001000c-0000-034c-0000-000000000001 -> 00010000-0000-03bb-0000-000000000001
+2026-12-08 11:39:01,091 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-034d-0000-000900000001
+2026-12-08 11:39:03,055 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-13
+2026-12-08 11:39:05,165 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-034d-0000-000000000001
+2026-12-08 11:39:09,024 INFO [MainThread] SUCCESS input 0001000c-0000-034d-0000-000000000001 -> 00010000-0000-03bc-0000-000000000001
+2026-12-08 11:39:12,735 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-034e-0000-003600000001
+2026-12-08 11:39:14,733 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-40
+2026-12-08 11:39:16,837 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-034e-0000-000000000001
+2026-12-08 11:39:21,096 INFO [MainThread] SUCCESS input 0001000c-0000-034e-0000-000000000001 -> 00010000-0000-03bd-0000-000000000001
+2026-12-08 11:39:24,917 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-034f-0000-000100000001
+2026-12-08 11:39:27,005 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-034f-0000-000000000001
+2026-12-08 11:39:31,137 INFO [MainThread] SUCCESS input 0001000c-0000-034f-0000-000000000001 -> 00010000-0000-03be-0000-000000000001
+2026-12-08 11:39:34,844 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0350-0000-000100000001
+2026-12-08 11:39:37,263 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0350-0000-000000000001
+2026-12-08 11:39:41,167 INFO [MainThread] SUCCESS input 0001000c-0000-0350-0000-000000000001 -> 00010000-0000-03bf-0000-000000000001
+2026-12-08 11:39:44,857 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0351-0000-000800000001
+2026-12-08 11:39:46,948 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-12
+2026-12-08 11:39:49,088 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0351-0000-000000000001
+2026-12-08 11:39:52,919 INFO [MainThread] SUCCESS input 0001000c-0000-0351-0000-000000000001 -> 00010000-0000-03c0-0000-000000000001
+2026-12-08 11:39:56,649 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0352-0000-001200000001
+2026-12-08 11:39:58,648 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-21
+2026-12-08 11:40:00,797 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0352-0000-000000000001
+2026-12-08 11:40:04,603 INFO [MainThread] SUCCESS input 0001000c-0000-0352-0000-000000000001 -> 00010000-0000-03c1-0000-000000000001
+2026-12-08 11:40:08,279 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0353-0000-001500000001
+2026-12-08 11:40:10,291 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-5
+2026-12-08 11:40:12,365 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0353-0000-000000000001
+2026-12-08 11:40:16,262 INFO [MainThread] SUCCESS input 0001000c-0000-0353-0000-000000000001 -> 00010000-0000-03c2-0000-000000000001
+2026-12-08 11:40:19,952 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0354-0000-000100000001
+2026-12-08 11:40:22,027 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0354-0000-000000000001
+2026-12-08 11:40:25,972 INFO [MainThread] SUCCESS input 0001000c-0000-0354-0000-000000000001 -> 00010000-0000-03c3-0000-000000000001
+2026-12-08 11:40:29,673 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0355-0000-002100000001
+2026-12-08 11:40:31,711 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-15
+2026-12-08 11:40:33,826 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0355-0000-000000000001
+2026-12-08 11:40:37,664 INFO [MainThread] SUCCESS input 0001000c-0000-0355-0000-000000000001 -> 00010000-0000-03c4-0000-000000000001
+2026-12-08 11:40:41,361 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0356-0000-001400000001
+2026-12-08 11:40:43,347 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-24
+2026-12-08 11:40:45,428 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0356-0000-000000000001
+2026-12-08 11:40:49,421 INFO [MainThread] SUCCESS input 0001000c-0000-0356-0000-000000000001 -> 00010000-0000-03c5-0000-000000000001
+2026-12-08 11:40:53,093 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0357-0000-002400000001
+2026-12-08 11:40:55,111 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-1
+2026-12-08 11:40:57,194 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0357-0000-000000000001
+2026-12-08 11:41:01,044 INFO [MainThread] SUCCESS input 0001000c-0000-0357-0000-000000000001 -> 00010000-0000-03c6-0000-000000000001
+2026-12-08 11:41:04,739 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0358-0000-024000000001
+2026-12-08 11:41:06,707 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-7-104
+2026-12-08 11:41:08,770 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0358-0000-000000000001
+2026-12-08 11:41:12,615 INFO [MainThread] SUCCESS input 0001000c-0000-0358-0000-000000000001 -> 00010000-0000-03c7-0000-000000000001
+2026-12-08 11:41:16,325 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0359-0000-000100000001
+2026-12-08 11:41:18,689 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0359-0000-000000000001
+2026-12-08 11:41:22,573 INFO [MainThread] SUCCESS input 0001000c-0000-0359-0000-000000000001 -> 00010000-0000-03c8-0000-000000000001
+2026-12-08 11:41:26,257 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-035a-0000-000100000001
+2026-12-08 11:41:28,395 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-035a-0000-000000000001
+2026-12-08 11:41:32,227 INFO [MainThread] SUCCESS input 0001000c-0000-035a-0000-000000000001 -> 00010000-0000-03c9-0000-000000000001
+2026-12-08 11:41:35,881 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-035b-0000-000100000001
+2026-12-08 11:41:37,972 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-035b-0000-000000000001
+2026-12-08 11:41:41,829 INFO [MainThread] SUCCESS input 0001000c-0000-035b-0000-000000000001 -> 00010000-0000-03ca-0000-000000000001
+2026-12-08 11:41:45,496 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-035c-0000-000100000001
+2026-12-08 11:41:47,689 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-035c-0000-000000000001
+2026-12-08 11:41:51,584 INFO [MainThread] SUCCESS input 0001000c-0000-035c-0000-000000000001 -> 00010000-0000-03cb-0000-000000000001
+2026-12-08 11:41:55,247 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-035d-0000-000100000001
+2026-12-08 11:41:57,335 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-035d-0000-000000000001
+2026-12-08 11:42:01,217 INFO [MainThread] SUCCESS input 0001000c-0000-035d-0000-000000000001 -> 00010000-0000-03cc-0000-000000000001
+2026-12-08 11:42:04,868 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-035f-0000-000100000001
+2026-12-08 11:42:06,942 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-035f-0000-000000000001
+2026-12-08 11:42:10,772 INFO [MainThread] SUCCESS input 0001000c-0000-035f-0000-000000000001 -> 00010000-0000-03cd-0000-000000000001
+2026-12-08 11:42:14,444 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0360-0000-003000000001
+2026-12-08 11:42:16,413 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-48
+2026-12-08 11:42:18,565 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0360-0000-000000000001
+2026-12-08 11:42:22,456 INFO [MainThread] SUCCESS input 0001000c-0000-0360-0000-000000000001 -> 00010000-0000-03ce-0000-000000000001
+2026-12-08 11:42:26,136 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0361-0000-001800000001
+2026-12-08 11:42:28,157 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-8
+2026-12-08 11:42:30,239 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0361-0000-000000000001
+2026-12-08 11:42:34,577 INFO [MainThread] SUCCESS input 0001000c-0000-0361-0000-000000000001 -> 00010000-0000-03cf-0000-000000000001
+2026-12-08 11:42:38,285 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0362-0000-000100000001
+2026-12-08 11:42:40,376 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0362-0000-000000000001
+2026-12-08 11:42:44,182 INFO [MainThread] SUCCESS input 0001000c-0000-0362-0000-000000000001 -> 00010000-0000-03d0-0000-000000000001
+2026-12-08 11:42:48,111 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0363-0000-000100000001
+2026-12-08 11:42:50,271 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0363-0000-000000000001
+2026-12-08 11:42:54,217 INFO [MainThread] SUCCESS input 0001000c-0000-0363-0000-000000000001 -> 00010000-0000-03d1-0000-000000000001
+2026-12-08 11:42:58,238 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0364-0000-000100000001
+2026-12-08 11:43:00,406 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0364-0000-000000000001
+2026-12-08 11:43:04,367 INFO [MainThread] SUCCESS input 0001000c-0000-0364-0000-000000000001 -> 00010000-0000-03d2-0000-000000000001
+2026-12-08 11:43:08,217 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0365-0000-000100000001
+2026-12-08 11:43:10,316 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0365-0000-000000000001
+2026-12-08 11:43:14,452 INFO [MainThread] SUCCESS input 0001000c-0000-0365-0000-000000000001 -> 00010000-0000-03d3-0000-000000000001
+2026-12-08 11:43:18,199 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0366-0000-002700000001
+2026-12-08 11:43:20,187 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-22
+2026-12-08 11:43:22,320 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0366-0000-000000000001
+2026-12-08 11:43:27,245 INFO [MainThread] SUCCESS input 0001000c-0000-0366-0000-000000000001 -> 00010000-0000-03d4-0000-000000000001
+2026-12-08 11:43:30,990 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0367-0000-000100000001
+2026-12-08 11:43:33,106 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0367-0000-000000000001
+2026-12-08 11:43:36,901 INFO [MainThread] SUCCESS input 0001000c-0000-0367-0000-000000000001 -> 00010000-0000-03d5-0000-000000000001
+2026-12-08 11:43:40,594 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0368-0000-000100000001
+2026-12-08 11:43:42,671 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0368-0000-000000000001
+2026-12-08 11:43:46,538 INFO [MainThread] SUCCESS input 0001000c-0000-0368-0000-000000000001 -> 00010000-0000-03d6-0000-000000000001
+2026-12-08 11:43:50,326 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-0369-0000-002c00000001
+2026-12-08 11:43:52,298 INFO [MainThread] DELETE /api/v2/AppSettings/Xgress/igmp/Data7_239-194-124-32
+2026-12-08 11:43:54,437 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-0369-0000-000000000001
+2026-12-08 11:43:58,311 INFO [MainThread] SUCCESS input 0001000c-0000-0369-0000-000000000001 -> 00010000-0000-03d7-0000-000000000001
+2026-12-08 11:44:02,072 INFO [MainThread] DELETE /api/v2/InputServices/0001000c-0000-036a-0000-000100000001
+2026-12-08 11:44:04,163 INFO [MainThread] DELETE /api/v2/Sources/0001000c-0000-036a-0000-000000000001
+2026-12-08 11:44:08,002 INFO [MainThread] SUCCESS input 0001000c-0000-036a-0000-000000000001 -> 00010000-0000-03d8-0000-000000000001
+2026-12-08 11:44:12,111 WARNING [MainThread] Restoring appliance-wide IGMP_Mode to Managed
+2026-12-08 11:44:12,320 INFO [MainThread] Restored IGMP_Mode to Managed
+2026-12-08 11:44:12,321 INFO [MainThread] SUMMARY inputs selected=134 migrated=133 planned=0 unsuccessful=1
+2026-12-08 11:44:12,321 ERROR [MainThread] NOT MIGRATED 0001000c-0000-035e-0000-000000000001 (blocked): Outputs use services that vDCM discovers from the stream (default name and settings), and --skip-stream-check does not wait for the stream: 622 (Program 622) 

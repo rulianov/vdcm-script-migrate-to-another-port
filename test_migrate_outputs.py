@@ -1,4 +1,7 @@
+import contextlib
 import copy
+import html
+import http.client
 import io
 import json
 from pathlib import Path
@@ -89,11 +92,18 @@ class SchemaTests(unittest.TestCase):
             "mergedServicesBackup": [{"mergedServiceId": "merged", "activeBackupIndex": 0}],
         })
 
+    def test_group_on_air_through_its_backup_is_the_active_alternate(self):
+        # vDCM reports the main source Inactive while one of its backups is on air.
+        state = m.alternate_activation({"alternateSources": [
+            {"activeState": "Inactive", "backupServices": [{"activeState": "Active"}]}]})
+        self.assertEqual((state["active"], state["groups"][0]["activeBackupIndex"]), (0, 1))
+
     def test_ambiguous_activation_fails_instead_of_guessing(self):
-        with self.assertRaisesRegex(m.MigrationError, "unambiguously"):
-            m.alternate_activation({"alternateSources": [
-                {"activeState": "Inactive"}, {"activeState": "Inactive"},
-            ]})
+        for sources in ([{"activeState": "Inactive"}, {"activeState": "Inactive"}],
+                        [{"activeState": "Active"}, {"activeState": "Inactive",
+                                                     "backupServices": [{"activeState": "Active"}]}]):
+            with self.subTest(sources=sources), self.assertRaisesRegex(m.MigrationError, "unambiguously"):
+                m.alternate_activation({"alternateSources": sources})
 
 
 class ClientTests(unittest.TestCase):
@@ -133,6 +143,68 @@ class ClientTests(unittest.TestCase):
             self.assertEqual(client.request("GET", "/api/test"), {"ok": True})
         self.assertEqual(client.opener.open.call_count, 2)
 
+    def test_default_and_explicit_request_timeouts(self):
+        response = Mock()
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+        response.read.return_value = b'{"ok": true}'
+        required = ["--username", "user", "--source", "Data5", "--destination", "Data1", "--dry-run"]
+        for extra, read_timeout, write_timeout in [([], 120, 20), (["--timeout", "35"], 35, 35)]:
+            with self.subTest(extra=extra):
+                args = m.parser().parse_args(required + extra)
+                client = m.Client("https://device:8443", "user", "secret", timeout=args.timeout)
+                client.token = "token"
+                client.token_at = m.time.monotonic()
+                client.opener.open = Mock(return_value=response)
+                client.request("GET", "/api/test")
+                self.assertEqual(client.opener.open.call_args.kwargs["timeout"], read_timeout)
+                client.request("POST", "/api/test", {})
+                self.assertEqual(client.opener.open.call_args.kwargs["timeout"], write_timeout)
+
+    def test_keep_alive_reuses_connection_and_resends_only_reads_when_stale(self):
+        connections = []
+
+        class Connection:
+            def __init__(self, host, port, timeout, context):
+                self.sock, self.fail, self.status, self.sent = None, None, 200, []
+                connections.append(self)
+
+            def request(self, method, path, body=None, headers=None):
+                self.sock = Mock()
+                self.sent.append((method, path))
+
+            def getresponse(self):
+                if self.fail:
+                    raise self.fail
+                response = Mock(status=self.status, reason="r", will_close=False)
+                response.read.return_value = b'{"ok": true}'
+                return response
+
+            def close(self):
+                self.sock = None
+
+        client = self.client()
+        client.read_retries = 0
+        with patch.object(m.http.client, "HTTPSConnection", Connection):
+            client.request("GET", "/api/a")
+            self.assertEqual(client.request("GET", "/api/b?x=1"), {"ok": True})
+            self.assertEqual(connections[0].sent, [("GET", "/api/a"), ("GET", "/api/b?x=1")])
+            connections[0].fail = http.client.RemoteDisconnected("idle connection closed")
+            self.assertEqual(client.request("GET", "/api/c"), {"ok": True})
+            self.assertEqual(len(connections), 2)
+            connections[1].fail = http.client.RemoteDisconnected("idle connection closed")
+            with self.assertRaises(m.APIError):
+                client.request("POST", "/api/d", {})
+            self.assertEqual(len(connections), 2)
+            client.request("GET", "/api/e")
+            client.opener.last_used -= m.KEEPALIVE_IDLE
+            client.request("GET", "/api/f")
+            self.assertEqual([len(c.sent) for c in connections], [3, 2, 1, 1])
+            connections[3].status = 404
+            with self.assertRaises(m.APIError) as context:
+                client.request("PATCH", "/api/g", {})
+            self.assertEqual((context.exception.status, context.exception.detail), (404, '{"ok": true}'))
+
     def test_401_refreshes_once(self):
         client = self.client()
         client._request = Mock(side_effect=[
@@ -162,6 +234,34 @@ class SafetyTests(unittest.TestCase):
         self.entry = {"output": self.snapshot["output"], "state": "started"}
         self.migrator.entries = [self.entry]
         self.migrator.assert_unchanged = Mock()
+
+    def test_parallel_snapshot_assigns_every_read_to_its_part(self):
+        ts = m.resource_path(m.TS, "ts")
+        listed = {ts + "/RealignmentMux": {"RealignmentMux": [{"id": "r1"}, {"id": "r2"}]},
+                  ts + "/SiComponents/OtherTables": {"OtherTables": [{"id": "o1"}]},
+                  ts + "/OutputServices": {"OutputServices": [{"id": "s1"}, {"id": "s2"}]}}
+        self.migrator.get = Mock(side_effect=lambda path: listed.get(path, {"path": path}))
+        self.migrator.schemas.project.side_effect = lambda raw, schema, location: raw
+        snapshot = self.migrator.snapshot("ts")
+        self.assertEqual(snapshot["output"], {"path": ts})
+        for suffix, part in snapshot["parts"].items():
+            self.assertEqual(part["raw"], {"path": ts + "/" + suffix})
+        self.assertEqual({k: [i["raw"]["path"] for i in v] for k, v in snapshot["collections"].items()},
+                         {"RealignmentMux": [ts + "/RealignmentMux/r1", ts + "/RealignmentMux/r2"],
+                          "SiComponents/OtherTables": [ts + "/SiComponents/OtherTables/o1"]})
+        for service, id in zip(snapshot["services"], ("s1", "s2")):
+            path = m.resource_path(m.SERVICES, id)
+            self.assertEqual(service["output"], {"path": path})
+            self.assertEqual(service["routing"], {"path": m.resource_path(m.ROUTES, id)})
+            self.assertEqual(service["pids"], {"path": path + "/Pids"})
+            for suffix, part in service["parts"].items():
+                self.assertEqual(part["raw"], {"path": path + "/" + suffix})
+        self.migrator.get.reset_mock()
+        scoped = self.migrator.snapshot("ts", {"s2"})
+        self.assertEqual(([s["output"]["path"] for s in scoped["services"]], scoped["scope"]),
+                         ([m.resource_path(m.SERVICES, "s2")], ["s2"]))
+        self.assertEqual(scoped["parts"].keys(), snapshot["parts"].keys())
+        self.assertFalse(any("s1" in c.args[0] for c in self.migrator.get.call_args_list))
 
     def test_failed_create_or_verification_never_deletes_source(self):
         self.migrator.interface_patch_rejected = True
@@ -440,6 +540,769 @@ class InputSafetyTests(unittest.TestCase):
         self.migrator = m.InputMigrator(Mock(), Mock(), Path(self.temporary.name), verify_timeout=0.001)
         self.migrator.write = Mock()
 
+    def run_with_mode(self, mode, execute, after_execute=None):
+        source = {"portName": "Source", "interface": "Data5"}
+        destination = {"portName": "Destination", "interface": "Data1",
+                       "portType": "Input", "active": True}
+        inputs = [{"id": name, "inputType": "XGRESS", "xgressSettings": {"interface": "Data5"}}
+                  for name in ("first", "second")]
+        client = Mock()
+        current = {"mode": mode}
+        def request(method, path, body=None):
+            if method == "PATCH" and path == m.REST_CONFIG:
+                current["mode"] = body["IGMP_Mode"]
+                return None
+            return {m.SOURCES: {"Sources": inputs}, m.REST_CONFIG: {"IGMP_Mode": current["mode"]},
+                    m.STREAM_CREATION_MODE: {"ipStreamCreationMode": "SourceIP_IP_UDP"},
+                    m.IGMP: {"igmp": []}}[path]
+        client.request.side_effect = request
+        args = m.parser().parse_args(["--username", "user", "--source", "Data5", "--destination", "Data1",
+                                      "--migrate", "inputs", "--execute" if execute else "--dry-run"])
+        migrator = Mock()
+        migrator.unscanned = []
+        migrator.scan_endpoints.return_value = []
+        migrator.reference_scan.return_value = {}
+        migrator.rescan.return_value = {m.SOURCES: {"Sources": inputs}, m.IGMP: {"igmp": []}}
+        if after_execute:
+            migrator.execute_input.side_effect = after_execute
+        return args, client, migrator, source, destination
+
+    def test_managed_igmp_dry_run_does_not_change_mode(self):
+        args, client, migrator, source, destination = self.run_with_mode("Managed", False)
+        with patch.object(m, "InputMigrator", return_value=migrator), self.assertLogs(level="WARNING"):
+            self.assertEqual(m.run_inputs(args, client, Mock(), {}, source, destination,
+                                          Path(self.temporary.name)), 0)
+        self.assertTrue(all(call.args[0] == "GET" for call in client.request.call_args_list))
+        migrator.execute_input.assert_not_called()
+
+    def test_managed_igmp_switched_during_execution_and_restored(self):
+        args, client, migrator, source, destination = self.run_with_mode("Managed", True)
+        modes = []
+        migrator.plan_input.side_effect = lambda *a: modes.append(
+            client.request("GET", m.REST_CONFIG)["IGMP_Mode"])
+        def execute(entry, destination):
+            self.assertEqual(client.request("GET", m.REST_CONFIG)["IGMP_Mode"], "Manual")
+            self.assertEqual(migrator.check_igmp_switch.call_count, 2)
+            entry["state"] = "migrated"
+        migrator.execute_input.side_effect = execute
+        with patch.object(m, "InputMigrator", return_value=migrator), self.assertLogs(level="WARNING"):
+            self.assertEqual(m.run_inputs(args, client, Mock(), {}, source, destination,
+                                          Path(self.temporary.name)), 0)
+        patches = [call.args[2] for call in client.request.call_args_list if call.args[0] == "PATCH"]
+        self.assertEqual(patches, [{"IGMP_Mode": "Manual"}, {"IGMP_Mode": "Managed"}])
+        self.assertEqual(modes, ["Manual", "Manual"])
+        migrator.finish_inputs.assert_called_once_with("Data1")
+        journal = json.loads((Path(self.temporary.name) / "igmp-mode.json").read_text())
+        self.assertEqual(journal["state"], "restored")
+
+    def test_planning_error_after_mode_switch_aborts_and_restores(self):
+        args, client, migrator, source, destination = self.run_with_mode("Managed", True)
+        migrator.reference_scan.side_effect = m.MigrationError("Cannot read collections")
+        with patch.object(m, "InputMigrator", return_value=migrator), self.assertLogs(level="WARNING"):
+            with self.assertRaisesRegex(m.MigrationError, "Cannot read collections"):
+                m.run_inputs(args, client, Mock(), {}, source, destination, Path(self.temporary.name))
+        migrator.execute_input.assert_not_called()
+        self.assertEqual(client.request("GET", m.REST_CONFIG)["IGMP_Mode"], "Managed")
+
+    def test_igmp_restores_on_interruption_and_switch_error(self):
+        for error_on_switch in (False, True):
+            with self.subTest(error_on_switch=error_on_switch):
+                _, client, _, _, _ = self.run_with_mode("Managed", True)
+                request = client.request.side_effect
+                def interrupt(method, path, body=None):
+                    result = request(method, path, body)
+                    if error_on_switch and method == "PATCH" and body["IGMP_Mode"] == "Manual":
+                        raise m.APIError(method, path, None, "timeout")
+                    return result
+                client.request.side_effect = interrupt
+                with self.assertLogs(level="WARNING"), self.assertRaises(
+                        m.APIError if error_on_switch else KeyboardInterrupt):
+                    with m.temporary_manual_igmp(client, Path(self.temporary.name), 1):
+                        raise KeyboardInterrupt
+                self.assertEqual(client.request("GET", m.REST_CONFIG)["IGMP_Mode"], "Managed")
+
+    def test_igmp_restoration_failure_is_reported(self):
+        _, client, _, _, _ = self.run_with_mode("Managed", True)
+        request = client.request.side_effect
+        def reject_restore(method, path, body=None):
+            if method == "PATCH" and body["IGMP_Mode"] == "Managed":
+                raise m.APIError(method, path, 403, "denied")
+            return request(method, path, body)
+        client.request.side_effect = reject_restore
+        with self.assertLogs(level="WARNING"), self.assertRaisesRegex(m.MigrationError, "Failed to restore"):
+            with m.temporary_manual_igmp(client, Path(self.temporary.name), 1):
+                pass
+        journal = json.loads((Path(self.temporary.name) / "igmp-mode.json").read_text())
+        self.assertEqual(journal["state"], "restore_failed")
+
+    def test_manual_igmp_not_changed(self):
+        _, client, _, _, _ = self.run_with_mode("Manual", True)
+        with m.temporary_manual_igmp(client, Path(self.temporary.name), 1):
+            pass
+        self.assertTrue(all(call.args[0] == "GET" for call in client.request.call_args_list))
+
+    def test_rollback_failure_stops_following_inputs(self):
+        def fail_rollback(entry, destination):
+            entry["state"] = "rollback_failed"
+            entry["error"] = "join failed"
+            entry["rollback_error"] = "service still exists"
+
+        args, client, migrator, source, destination = self.run_with_mode("Managed", True, fail_rollback)
+        with patch.object(m, "InputMigrator", return_value=migrator), self.assertLogs(level="WARNING"):
+            result = m.run_inputs(args, client, Mock(), {}, source, destination, Path(self.temporary.name))
+        self.assertEqual(result, 1)
+        self.assertEqual(migrator.execute_input.call_count, 1)
+        self.assertEqual([entry["state"] for entry in migrator.entries], ["rollback_failed", "not_attempted"])
+        self.assertEqual(client.request("GET", m.REST_CONFIG)["IGMP_Mode"], "Managed")
+
+    def test_interrupt_during_rollback_marks_manual_action(self):
+        entry = {"input": {"id": "source"}, "state": "planned"}
+        self.migrator.migrate_input = Mock(side_effect=m.MigrationError("IGMP failed"))
+        self.migrator.rollback_input = Mock(side_effect=KeyboardInterrupt)
+        self.migrator.checkpoint = Mock()
+        with self.assertLogs(level="ERROR"), self.assertRaises(KeyboardInterrupt):
+            self.migrator.execute_input(entry, "Data1")
+        self.assertEqual(entry["state"], "failed_manual_action")
+        self.assertIn("Interrupted", entry["rollback_error"])
+        self.migrator.checkpoint.assert_called_once()
+
+    def test_duplicate_input_reports_address_port_vlan_and_matching_ids(self):
+        settings = {"interface": "Data5", "targetIp": "239.1.2.3", "targetUdp": 5000, "vlanId": 10}
+        source = {"id": "source", "inputType": "XGRESS", "xgressSettings": settings}
+        def destination(id, **changes):
+            return {"id": id, "inputType": "XGRESS",
+                    "xgressSettings": {**settings, "interface": "Data1", **changes}}
+
+        self.migrator.get = Mock(side_effect=[
+            source, {"InputServices": []}, {},
+        ])
+        self.migrator.checkpoint = Mock()
+        entry = {"input": source, "state": "planned"}
+        with self.assertLogs(level="ERROR") as logged:
+            self.migrator.plan_input(entry, {}, [], [
+                source, destination("match-1"), destination("match-2"),
+                destination("different-port", targetUdp=5001),
+                destination("different-vlan", vlanId=20),
+            ], "Data1")
+        self.assertEqual(entry["state"], "blocked")
+        for text in ("239.1.2.3", "5000", "10", "match-1", "match-2"):
+            self.assertIn(text, entry["error"])
+            self.assertIn(text, logged.output[0])
+        self.assertNotIn("different-port", entry["error"])
+        self.assertNotIn("different-vlan", entry["error"])
+
+    def test_source_filter_requires_matching_igmp_join(self):
+        source = {"id": "source", "inputType": "XGRESS",
+                  "xgressSettings": {"interface": "Data5", "targetIp": "239.1.2.3",
+                                     "targetUdp": 5000, "vlanId": 10, "sourceIps": ["192.0.2.1"]}}
+        self.migrator.get = Mock(side_effect=[source, {"InputServices": []}, {}])
+        self.migrator.checkpoint = Mock()
+        entry = {"input": source, "state": "planned"}
+        with self.assertLogs(level="ERROR"):
+            self.migrator.plan_input(entry, {}, [], [source], "Data1")
+        self.assertEqual(entry["state"], "blocked")
+        self.assertIn("Source IP filter has no matching source IGMP join", entry["error"])
+
+    def test_manual_source_creation_omits_source_ips_without_mutating_snapshot(self):
+        source = {"id": "source", "inputType": "XGRESS",
+                  "xgressSettings": {"interface": "Data5", "sourceIps": ["192.0.2.1"]}}
+        self.migrator.schemas.payload.side_effect = lambda path, method, value: copy.deepcopy(value)
+        self.migrator.get = Mock(return_value=copy.deepcopy(source))
+        self.migrator.create = Mock(side_effect=m.MigrationError("stop after inspecting payload"))
+        entry = {"snapshot": {"source": source}}
+        with self.assertRaisesRegex(m.MigrationError, "stop after inspecting payload"):
+            self.migrator.migrate_input(entry, "Data1")
+        payload = self.migrator.create.call_args.args[2]
+        self.assertNotIn("sourceIps", payload["xgressSettings"])
+        self.assertEqual(source["xgressSettings"]["sourceIps"], ["192.0.2.1"])
+
+    def test_existing_input_service_match_must_be_unambiguous(self):
+        self.migrator.get = Mock(return_value={"InputServices": [
+            {"id": "a", "xgressSettings": {"serviceId": 108}},
+            {"id": "b", "xgressSettings": {"serviceId": 108}},
+        ]})
+        with self.assertRaisesRegex(m.MigrationError, "multiple.*108"):
+            self.migrator.service_by_sid("destination", 108)
+
+    def test_reusable_input_requires_matching_sender_and_distinct_service_ids(self):
+        source = {"id": "old", "inputType": "XGRESS",
+                  "xgressSettings": {"interface": "Data5", "targetIp": "239.1.2.3",
+                                     "targetUdp": 5000, "vlanId": 10, "sourceIp": "192.0.2.1"}}
+        destination = copy.deepcopy(source)
+        destination["id"] = "dest"
+        destination["xgressSettings"]["interface"] = "Data1"
+        services = [{"id": "old108", "xgressSettings": {"serviceId": 108, "serviceUserName": "old"}},
+                    {"id": "old112", "xgressSettings": {"serviceId": 112, "serviceUserName": "source name"}}]
+        existing = {"id": "dest112", "source": {"id": "dest"},
+                    "xgressSettings": {"serviceId": 112, "serviceUserName": "existing name"}}
+        scan = {m.INPUT_SERVICES: {"InputServices": [existing]}}
+        self.migrator.schemas.payload.side_effect = lambda path, method, value: copy.deepcopy(value)
+        self.migrator.source_config = Mock(side_effect=lambda value: {
+            "inputType": value["inputType"], "xgressSettings": copy.deepcopy(value["xgressSettings"])})
+        self.migrator.get = Mock(side_effect=lambda path: {
+            m.SOURCES + "/dest": destination, m.INPUT_SERVICES + "/dest112": existing,
+            m.SOURCES + "/dest/InputServices": scan[m.INPUT_SERVICES],
+        }[path])
+        result = self.migrator.reusable_input(source, services, destination, scan)
+        self.assertEqual([s["xgressSettings"]["serviceId"] for s in result["services"]], [112])
+        destination["xgressSettings"]["sourceIp"] = "192.0.2.2"
+        with self.assertRaisesRegex(m.MigrationError, "same verified source IP"):
+            self.migrator.reusable_input(source, services, destination, scan)
+        destination["xgressSettings"]["sourceIp"] = "192.0.2.1"
+        existing["xgressSettings"]["serviceId"] = 108
+        scan[m.INPUT_SERVICES]["InputServices"].append(copy.deepcopy(existing))
+        with self.assertRaisesRegex(m.MigrationError, "ambiguous service IDs"):
+            self.migrator.reusable_input(source, services, destination, scan)
+
+    def test_planning_reuses_matching_stream_with_different_service_sets(self):
+        source = {"id": "old", "inputType": "XGRESS",
+                  "xgressSettings": {"interface": "Data5", "targetIp": "239.1.2.3",
+                                     "targetUdp": 5000, "vlanId": 10, "sourceIp": "192.0.2.1"}}
+        destination = copy.deepcopy(source)
+        destination["id"] = "dest"
+        destination["xgressSettings"]["interface"] = "Data1"
+        original_service = {"id": "old108", "source": {"id": "old"},
+                            "xgressSettings": {"serviceId": 108}}
+        existing_service = {"id": "dest112", "source": {"id": "dest"},
+                            "xgressSettings": {"serviceId": 112}}
+        joins = [{"id": name, "interface": interface, "targetIp": "239.1.2.3", "vlanId": 10,
+                  "filter": "Include", "sourceIps": ["192.0.2.1"], "enable": True}
+                 for name, interface in (("old-join", "Data5"), ("new-join", "Data1"))]
+        paths = {m.SOURCES + "/old": source, m.SOURCES + "/dest": destination,
+                 m.SOURCES + "/old/InputServices": {"InputServices": [original_service]},
+                 m.SOURCES + "/old/Status": {}, m.INPUT_SERVICES + "/old108": original_service,
+                 m.INPUT_SERVICES + "/dest112": existing_service,
+                 m.SOURCES + "/dest/InputServices": {"InputServices": [existing_service]}}
+        self.migrator.get = Mock(side_effect=lambda path: copy.deepcopy(paths[path]))
+        self.migrator.source_config = Mock(side_effect=lambda value: {
+            "inputType": value["inputType"], "xgressSettings": copy.deepcopy(value["xgressSettings"])})
+        self.migrator.checkpoint = Mock()
+        entry = {"input": source, "state": "planned"}
+        self.migrator.plan_input(entry, {m.INPUT_SERVICES: {"InputServices": [original_service, existing_service]}},
+                                 joins, [source, destination], "Data1")
+        self.assertEqual(entry["state"], "planned")
+        self.assertEqual(entry["snapshot"]["reusable_input"]["source"]["id"], "dest")
+        self.assertEqual(entry["snapshot"]["reusable_input"]["services"][0]["xgressSettings"]["serviceId"], 112)
+
+    def test_destination_join_admitting_sender_is_reused_when_source_has_no_join(self):
+        source = {"id": "old", "inputType": "XGRESS",
+                  "xgressSettings": {"interface": "Data5", "targetIp": "239.1.2.3",
+                                     "targetUdp": 5000, "vlanId": 0, "sourceIp": "192.0.2.1"}}
+        destination = copy.deepcopy(source)
+        destination["id"] = "dest"
+        destination["xgressSettings"]["interface"] = "Data1"
+        original_service = {"id": "old108", "source": {"id": "old"}, "xgressSettings": {"serviceId": 108}}
+        join = {"id": "new-join", "interface": "Data1", "targetIp": "239.1.2.3", "vlanId": 0,
+                "filter": "Include", "sourceIps": ["192.0.2.1"], "enable": True}
+        paths = {m.SOURCES + "/old": source, m.SOURCES + "/dest": destination,
+                 m.SOURCES + "/old/InputServices": {"InputServices": [original_service]},
+                 m.SOURCES + "/old/Status": {}, m.INPUT_SERVICES + "/old108": original_service,
+                 m.SOURCES + "/dest/InputServices": {"InputServices": []}}
+        self.migrator.get = Mock(side_effect=lambda path: copy.deepcopy(paths[path]))
+        self.migrator.source_config = Mock(side_effect=lambda value: {
+            "inputType": value["inputType"], "xgressSettings": copy.deepcopy(value["xgressSettings"])})
+        self.migrator.checkpoint = Mock()
+        scan = {m.INPUT_SERVICES: {"InputServices": [original_service]}}
+        entry = {"input": source, "state": "planned"}
+        self.migrator.plan_input(entry, scan, [join], [source, destination], "Data1")
+        self.assertEqual(entry["state"], "planned", entry.get("error"))
+        self.assertEqual(entry["snapshot"]["reused_joins"], ["new-join"])
+        self.assertEqual(entry["snapshot"]["reusable_input"]["source"]["id"], "dest")
+
+        join["sourceIps"] = ["192.0.2.9"]
+        entry = {"input": source, "state": "planned"}
+        with self.assertLogs(level="ERROR"):
+            self.migrator.plan_input(entry, scan, [join], [source, destination], "Data1")
+        self.assertEqual(entry["state"], "blocked")
+        self.assertIn("192.0.2.9", entry["error"])
+        self.assertIn("'192.0.2.1'", entry["error"])
+
+    def test_sender_mode_plans_distinct_source_and_extends_shared_include_join(self):
+        source = {"id": "old", "inputType": "XGRESS",
+                  "xgressSettings": {"interface": "Data5", "targetIp": "239.1.2.3",
+                                     "targetUdp": 5000, "vlanId": 0, "sourceIp": "192.0.2.1"}}
+        destination = copy.deepcopy(source)
+        destination["id"] = "dest"
+        destination["xgressSettings"].update(interface="Data1", sourceIp="192.0.2.2")
+        joins = [{"id": name, "interface": interface, "targetIp": "239.1.2.3", "vlanId": 0,
+                  "filter": "Include", "sourceIps": [sender], "enable": True}
+                 for name, interface, sender in (("old-join", "Data5", "192.0.2.1"),
+                                                 ("new-join", "Data1", "192.0.2.2"))]
+        paths = {m.SOURCES + "/old": source, m.SOURCES + "/dest": destination,
+                 m.SOURCES + "/old/InputServices": {"InputServices": []},
+                 m.SOURCES + "/old/Status": {}}
+        self.migrator.get = Mock(side_effect=lambda path: copy.deepcopy(paths[path]))
+        self.migrator.checkpoint = Mock()
+        self.migrator.stream_creation_mode = "SourceIP_IP_UDP"
+        entry = {"input": source, "state": "planned"}
+        self.migrator.plan_input(entry, {}, joins, [source, destination], "Data1")
+        self.assertEqual(entry["state"], "planned", entry.get("error"))
+        self.assertIsNone(entry["snapshot"]["reusable_input"])
+        self.assertEqual(entry["snapshot"]["join_update"]["after"]["sourceIps"], ["192.0.2.2", "192.0.2.1"])
+        self.migrator.stream_creation_mode = "IP_UDP"
+        entry = {"input": source, "state": "planned"}
+        with self.assertLogs(level="ERROR"):
+            self.migrator.plan_input(entry, {}, joins, [source, destination], "Data1")
+        self.assertEqual(entry["state"], "blocked")
+
+    def test_shared_join_update_and_rollback_preserve_other_senders(self):
+        join = {"id": "join", "interface": "Data1", "targetIp": "239.1.2.3", "vlanId": 0,
+                "filter": "Include", "sourceIps": ["192.0.2.2"], "enable": True}
+        before = {"filter": "Include", "sourceIps": ["192.0.2.2"], "enable": True}
+        after = {"filter": "Include", "sourceIps": ["192.0.2.2", "192.0.2.1"], "enable": True}
+        update = {"id": "join", "before": before, "after": after, "sender": "192.0.2.1"}
+        sources = [{"id": "new", "xgressSettings": {"interface": "Data1", "targetIp": "239.1.2.3",
+                                                      "vlanId": 0, "sourceIp": "192.0.2.1"}}]
+        self.migrator.get = Mock(side_effect=lambda path: copy.deepcopy(
+            join if path == m.IGMP + "/join" else {"Sources": sources}))
+        self.migrator.write = Mock(side_effect=lambda method, path, body: join.update(copy.deepcopy(body)))
+        self.migrator.checkpoint = Mock()
+        entry = {"input": {"id": "old"}, "destination": "Data1", "new_source_id": "new"}
+        self.migrator.extend_join(entry, update)
+        self.assertEqual(join["sourceIps"], after["sourceIps"])
+        sources.append({"id": "other", "xgressSettings": copy.deepcopy(sources[0]["xgressSettings"])})
+        with self.assertRaisesRegex(m.MigrationError, "used by other inputs"):
+            self.migrator.restore_extended_join(entry)
+        self.assertEqual(join["sourceIps"], after["sourceIps"])
+        sources.pop()
+        self.migrator.restore_extended_join(entry)
+        self.assertEqual(join["sourceIps"], before["sourceIps"])
+        join["sourceIps"] = ["192.0.2.2", "192.0.2.1", "192.0.2.3"]
+        with self.assertRaisesRegex(m.MigrationError, "refusing to overwrite"):
+            self.migrator.restore_extended_join(entry)
+
+    def test_failed_creation_restores_extended_join_or_stops_if_restore_is_unsafe(self):
+        entry = {"input": {"id": "old"}, "state": "started", "modified_join": {"id": "join"}}
+        self.migrator.restore_extended_join = Mock()
+        self.migrator.rollback_input(entry)
+        self.migrator.restore_extended_join.assert_called_once_with(entry)
+        self.assertEqual(entry["state"], "failed")
+        entry["state"] = "started"
+        self.migrator.restore_extended_join.side_effect = m.MigrationError("sender used by other input")
+        with self.assertLogs(level="ERROR"):
+            self.migrator.rollback_input(entry)
+        self.assertEqual(entry["state"], "rollback_failed")
+        self.assertIn("sender used by other input", entry["rollback_error"])
+
+    def test_input_service_names_are_written_unescaped(self):
+        path = m.INPUT_SERVICES + "/new"
+        stored = {"xgressSettings": {"serviceId": 112, "serviceUserName": "Service 1"}}
+        def write(method, target, body):
+            stored["xgressSettings"]["serviceUserName"] = html.escape(body["xgressSettings"]["serviceUserName"])
+        self.migrator.write = Mock(side_effect=write)
+        self.migrator.get = Mock(side_effect=lambda target: copy.deepcopy(
+            stored if target == path else {"InputServices": [{"id": "new"}]}))
+        self.migrator.service_settings = Mock(side_effect=lambda service: copy.deepcopy(service["xgressSettings"]))
+        self.migrator.source_config = Mock(side_effect=m.MigrationError("services verified"))
+        snap = {"source": {}, "services": [{"id": "old", "xgressSettings": {"serviceId": 112,
+                                                              "serviceUserName": "CRIME&amp;INV SD"}}]}
+        with self.assertRaisesRegex(m.MigrationError, "services verified"):
+            self.migrator.verify_new_input(snap, "source", {"old": "new"}, {})
+        self.assertEqual(self.migrator.write.call_args.args[2]["xgressSettings"]["serviceUserName"],
+                         "CRIME&INV SD")
+        self.assertEqual(stored["xgressSettings"]["serviceUserName"], "CRIME&amp;INV SD")
+
+    def test_reused_input_maps_existing_and_creates_only_missing_services(self):
+        source = {"id": "old", "inputType": "XGRESS",
+                  "xgressSettings": {"interface": "Data5", "sourceIp": "192.0.2.1"}}
+        target = copy.deepcopy(source)
+        target["id"] = "dest"
+        target["xgressSettings"]["interface"] = "Data1"
+        s112 = {"id": "old112", "xgressSettings": {"serviceId": 112, "serviceUserName": "source"}}
+        s108 = {"id": "old108", "xgressSettings": {"serviceId": 108, "serviceUserName": "new"}}
+        d112 = {"id": "dest112", "source": {"id": "dest"},
+                "xgressSettings": {"serviceId": 112, "serviceUserName": "existing"}}
+        d108 = {"id": "dest108", "source": {"id": "dest"},
+                "xgressSettings": {"serviceId": 108, "serviceUserName": "new"}}
+        paths = {m.SOURCES + "/old": source, m.SOURCES + "/dest": target,
+                 m.INPUT_SERVICES + "/dest112": d112, m.INPUT_SERVICES + "/dest108": d108}
+        self.migrator.get = Mock(side_effect=lambda path: copy.deepcopy(paths[path]))
+        self.migrator.schemas.payload.side_effect = lambda path, method, value: copy.deepcopy(value)
+        self.migrator.service_settings = Mock(side_effect=lambda service: copy.deepcopy(service["xgressSettings"]))
+        self.migrator.service_by_sid = Mock(side_effect=["dest112", None])
+        self.migrator.create = Mock(return_value={"id": "dest108"})
+        self.migrator.wait_input_present = Mock()
+        self.migrator.apply_consumer = Mock()
+        self.migrator.restore_outputs = Mock()
+        self.migrator.remaining_references = Mock(return_value=[])
+        self.migrator.delete_original_input = Mock()
+        self.migrator.checkpoint = Mock()
+        entry = {"destination": "Data1", "service_id_map": {}, "created_joins": [], "applied": [],
+                 "snapshot": {"source": source, "services": [s112, s108], "joins": [],
+                              "reused_joins": ["join"], "consumers": [{"key": ["output_service", "route"]}],
+                              "outputs": {}, "reusable_input": {"source": target}}}
+        self.migrator.migrate_input(entry, "Data1")
+        self.assertEqual(entry["mapping"], {"old": "dest", "old112": "dest112", "old108": "dest108"})
+        self.assertEqual(entry["created_services"], ["dest108"])
+        self.assertEqual(self.migrator.create.call_args.args[0], m.INPUT_SERVICES)
+        self.migrator.create.assert_called_once()
+        self.migrator.write.assert_not_called()
+        self.assertIn("existing", entry["warning"])
+        self.migrator.apply_consumer.assert_called_once()
+
+    def test_ts_backup_is_copied_to_reused_destination_before_outputs_move_and_undone_on_rollback(self):
+        backup = {"tsBackupMode": "Revertive", "delayMainToBackup": 2, "delayBackupToMain": 10,
+                  "backupActivationMode": "Always", "activeBackupTS": 1, "backupTSs": [{"id": "b1", "url": "u"}]}
+        none = {"tsBackupMode": "NonRevertive", "delayMainToBackup": 0, "delayBackupToMain": 10,
+                "backupActivationMode": "Always", "activeBackupTS": 0, "backupTSs": []}
+        source = {"id": "old", "inputType": "XGRESS", "state": "planned", "xgressSettings": {
+            "interface": "Data5", "targetIp": "239.1.2.3", "targetUdp": 5000, "vlanId": 0,
+            "sourceIp": "192.0.2.1", "tsBackup": backup}}
+        destination = copy.deepcopy(source)
+        destination["id"] = "dest"
+        destination["xgressSettings"].update(interface="Data1", tsBackup=copy.deepcopy(none))
+        paths = {m.SOURCES + "/old": source, m.SOURCES + "/dest": destination,
+                 m.SOURCES + "/dest/InputServices": {"InputServices": []}}
+        self.migrator.get = Mock(side_effect=lambda path: copy.deepcopy(paths[path]))
+        self.migrator.source_config = Mock(side_effect=lambda value: {
+            "inputType": value["inputType"], "xgressSettings": copy.deepcopy(value["xgressSettings"])})
+        with self.assertRaisesRegex(m.MigrationError, "destination has backup TSs"):
+            self.migrator.reusable_input(destination, [], source, {})
+        reuse = self.migrator.reusable_input(source, [], destination, {})
+        self.assertEqual(reuse["ts_backup"], {"tsBackupMode": "Revertive", "delayMainToBackup": 2,
+                                              "delayBackupToMain": 10, "backupActivationMode": "Always",
+                                              "backupTSs": [{"id": "b1"}]})
+        order = []
+        def write(method, path, body):
+            order.append(method)
+            destination["xgressSettings"]["tsBackup"].update(copy.deepcopy(body["xgressSettings"]["tsBackup"]))
+        self.migrator.write = Mock(side_effect=write)
+        self.migrator.wait_input_present = Mock()
+        self.migrator.apply_consumer = Mock(side_effect=lambda *args: order.append("repoint"))
+        self.migrator.restore_outputs = Mock(side_effect=[m.MigrationError("output changed"), None])
+        self.migrator.checkpoint = Mock()
+        entry = {"input": source, "state": "planned", "destination": "Data1",
+                 "snapshot": {"source": source, "services": [], "joins": [], "reused_joins": ["join"],
+                              "consumers": [{"key": ["output_service", "route"]}], "outputs": {},
+                              "reusable_input": {"source": copy.deepcopy(destination), **reuse}}}
+        with self.assertLogs(level="ERROR"):
+            self.migrator.execute_input(entry, "Data1")
+        self.assertEqual(order, ["PATCH", "repoint", "repoint", "PATCH"])
+        self.assertEqual(entry["state"], "rolled_back")
+        self.assertEqual(m.ts_backup_config(destination["xgressSettings"]), m.ts_backup_config({"tsBackup": none}))
+
+    def test_reused_input_copies_tags_only_when_destination_has_none_and_undoes_on_rollback(self):
+        source = {"id": "old", "inputType": "XGRESS", "xgressSettings": {
+            "interface": "Data5", "targetIp": "239.1.2.3", "targetUdp": 5000,
+            "vlanId": 0, "sourceIp": "192.0.2.1", "tags": ["source-tag"]}}
+        destination = copy.deepcopy(source)
+        destination["id"] = "dest"
+        destination["xgressSettings"].update(interface="Data1", tags=["existing-tag"])
+        paths = {m.SOURCES + "/old": source, m.SOURCES + "/dest": destination,
+                 m.SOURCES + "/dest/InputServices": {"InputServices": []}}
+        self.migrator.get = Mock(side_effect=lambda path: copy.deepcopy(paths[path]))
+        self.migrator.source_config = Mock(side_effect=lambda value: {
+            "inputType": value["inputType"], "xgressSettings": copy.deepcopy(value["xgressSettings"])})
+        self.assertIsNone(self.migrator.reusable_input(source, [], destination, {})["tags"])
+        destination["xgressSettings"]["tags"] = []
+        reuse = self.migrator.reusable_input(source, [], destination, {})
+        self.assertEqual(reuse["tags"], ["source-tag"])
+        changes = []
+        def write(method, path, body):
+            tags = copy.deepcopy(body["xgressSettings"]["tags"])
+            changes.append(tags)
+            destination["xgressSettings"]["tags"] = tags
+        self.migrator.write = Mock(side_effect=write)
+        self.migrator.wait_input_present = Mock()
+        self.migrator.restore_outputs = Mock(side_effect=[m.MigrationError("output changed"), None])
+        self.migrator.checkpoint = Mock()
+        entry = {"input": source, "state": "planned", "destination": "Data1",
+                 "snapshot": {"source": source, "services": [], "joins": [], "reused_joins": ["join"],
+                              "consumers": [], "outputs": {}, "reusable_input": reuse}}
+        with self.assertLogs(level="ERROR"):
+            self.migrator.execute_input(entry, "Data1")
+        self.assertEqual(changes, [["source-tag"], []])
+        self.assertEqual(entry["state"], "rolled_back")
+
+    def test_merge_is_blocked_when_outputs_follow_a_differently_named_input_service(self):
+        source = {"id": "old", "inputType": "XGRESS",
+                  "xgressSettings": {"interface": "Data5", "targetIp": "239.1.2.3",
+                                     "targetUdp": 5000, "vlanId": 10, "sourceIp": "192.0.2.1"}}
+        destination = copy.deepcopy(source)
+        destination["id"] = "dest"
+        destination["xgressSettings"]["interface"] = "Data1"
+        original = {"id": "old104", "source": {"id": "old"},
+                    "xgressSettings": {"serviceId": 104, "serviceUserName": "CBC VANCOUVER SD"}}
+        existing = {"id": "dest104", "source": {"id": "dest"},
+                    "xgressSettings": {"serviceId": 104, "serviceUserName": "CTV Vancouver"}}
+        join = {"id": "new-join", "interface": "Data1", "targetIp": "239.1.2.3", "vlanId": 10,
+                "filter": "Include", "sourceIps": ["192.0.2.1"], "enable": True}
+        paths = {m.SOURCES + "/old": source, m.SOURCES + "/dest": destination,
+                 m.SOURCES + "/old/InputServices": {"InputServices": [original]},
+                 m.SOURCES + "/old/Status": {}, m.INPUT_SERVICES + "/old104": original,
+                 m.INPUT_SERVICES + "/dest104": existing,
+                 m.SOURCES + "/dest/InputServices": {"InputServices": [existing]}}
+        self.migrator.get = Mock(side_effect=lambda path: copy.deepcopy(paths[path]))
+        self.migrator.source_config = Mock(side_effect=lambda value: {
+            "inputType": value["inputType"], "xgressSettings": copy.deepcopy(value["xgressSettings"])})
+        self.migrator.service_settings = Mock(side_effect=lambda service: copy.deepcopy(service["xgressSettings"]))
+        self.migrator.consumers_of = Mock(return_value=([("output_service", "o1")], []))
+        self.migrator.snapshot = Mock(return_value={})
+        self.migrator.signature = Mock()
+        self.migrator.checkpoint = Mock()
+        for force_name, state in ((False, "blocked"), (True, "planned")):
+            with self.subTest(forceName=force_name):
+                self.migrator.snapshot_consumer = Mock(return_value={
+                    "key": ["output_service", "o1"], "routing": {"inputService": {"id": "old104"}},
+                    "outputs": ["ts"], "force": {"forceName": force_name, "forceSID": False}})
+                entry = {"input": source, "state": "planned"}
+                with self.assertLogs(level="ERROR") if state == "blocked" else contextlib.nullcontext():
+                    self.migrator.plan_input(entry, {}, [join], [source, destination], "Data1")
+                self.assertEqual(entry["state"], state, entry.get("error"))
+                if state == "blocked":
+                    self.assertIn("'CBC VANCOUVER SD' would become 'CTV Vancouver'", entry["error"])
+
+    def test_input_without_join_gets_the_join_managed_mode_would_create(self):
+        # Inputs created in Manual mode keep no join after Managed is restored (verified on V26).
+        source = {"id": "old", "inputType": "XGRESS",
+                  "xgressSettings": {"interface": "Data5", "targetIp": "239.1.2.3",
+                                     "targetUdp": 5000, "vlanId": 0, "sourceIp": "192.0.2.1"}}
+        paths = {m.SOURCES + "/old": source, m.SOURCES + "/old/InputServices": {"InputServices": []},
+                 m.SOURCES + "/old/Status": {}}
+        self.migrator.get = Mock(side_effect=lambda path: copy.deepcopy(paths[path]))
+        self.migrator.checkpoint = Mock()
+        join = {"interface": "Data1", "targetIp": "239.1.2.3", "vlanId": 0, "filter": "Include",
+                "sourceIps": ["192.0.2.1"], "enable": True}
+        for managed, expected in ((True, join), (False, None)):
+            with self.subTest(managed=managed):
+                self.migrator.managed_joins = managed
+                entry = {"input": source, "state": "planned"}
+                self.migrator.plan_input(entry, {}, [], [source], "Data1")
+                self.assertEqual(entry["snapshot"]["managed_join"], expected)
+        self.migrator.schemas.payload.side_effect = lambda path, method, value: copy.deepcopy(value)
+        self.migrator.source_config = Mock(side_effect=lambda value: {
+            "inputType": "XGRESS", "xgressSettings": copy.deepcopy(value["xgressSettings"])})
+        self.migrator.create = Mock(side_effect=lambda collection, *args: {"id": collection + "-new"})
+        self.migrator.wait_input_present = Mock()
+        self.migrator.verify_new_input = Mock()
+        self.migrator.restore_outputs = Mock()
+        entry = {"destination": "Data1", "service_id_map": {}, "created_joins": [], "applied": [],
+                 "snapshot": {"source": source, "services": [], "joins": [], "reused_joins": [],
+                              "consumers": [], "outputs": {}, "managed_join": join}}
+        self.migrator.migrate_input(entry, "Data1")
+        self.assertEqual([c.args[:3] for c in self.migrator.create.call_args_list][1], (m.IGMP, "igmp", join))
+        self.assertEqual(entry["created_joins"], [m.IGMP + "-new"])
+
+    def test_offline_used_discovered_services_are_posted_and_unused_ones_left_to_vdcm(self):
+        # V26 renames a POSTed "Program <sid>" service and deletes it when the name is set back.
+        triggers = {"triggerMode": "Default", "triggers": [{"trigger": "LinkLoss"}]}
+        named = {"id": "o109", "xgressSettings": {"serviceId": 109, "serviceUserName": "AMI EN SD",
+                                                  "serviceLossTriggers": triggers}}
+        auto = {"id": "o105", "xgressSettings": {"serviceId": 105, "serviceUserName": "Program 105",
+                                                 "serviceLossTriggers": triggers}}
+        self.assertEqual([m.discovered_service(s) for s in (named, auto)], [False, True])
+        source = {"id": "old", "inputType": "XGRESS", "xgressSettings": {"interface": "Data5", "sourceIp": "192.0.2.1"}}
+        listed = []
+        self.migrator.get = Mock(side_effect=lambda path: copy.deepcopy(
+            {m.SOURCES + "/old": source}.get(path) or {"InputServices": listed}))
+        self.migrator.schemas.payload.side_effect = lambda path, method, value: copy.deepcopy(value)
+        self.migrator.source_config = Mock(side_effect=lambda value: {
+            "inputType": "XGRESS", "xgressSettings": copy.deepcopy(value["xgressSettings"])})
+        self.migrator.create = Mock(side_effect=lambda collection, *args: {"id": collection + "-new"})
+        self.migrator.wait_input_present = Mock()
+        self.migrator.verify_new_input = Mock()
+        self.migrator.restore_outputs = Mock()
+        self.migrator.apply_consumer = Mock()
+        self.migrator.skip_stream_check = True
+        for used, found in ((False, False), (True, True), (True, False)):
+            with self.subTest(used=used, found=found):
+                listed[:] = [{"id": "new105", "xgressSettings": {"serviceId": 105}}] if found else []
+                self.migrator.create.reset_mock()
+                entry = {"destination": "Data1", "service_id_map": {}, "created_joins": [], "applied": [],
+                         "snapshot": {"source": source, "services": [named, auto], "joins": [], "reused_joins": [],
+                                      "consumers": [{"key": ["output_service", "s"],
+                                                     "routing": {"inputService": {"id": "o105" if used else "o109"}}}],
+                                      "outputs": {}}}
+                self.migrator.migrate_input(entry, "Data1")
+                self.assertEqual(entry["mapping"].get("o105"),
+                                 "new105" if found else m.INPUT_SERVICES + "-new" if used else None)
+                self.assertEqual("o105" in entry.get("not_recreated_services", []), not used and not found)
+                self.assertEqual([c.args[0] for c in self.migrator.create.call_args_list],
+                                 [m.SOURCES, m.INPUT_SERVICES] + ([m.INPUT_SERVICES] if used and not found else []))
+                if used and not found:
+                    payload = self.migrator.create.call_args_list[-1].args[2]
+                    self.assertEqual(payload["xgressSettings"]["serviceLossTriggers"], triggers)
+                    self.assertEqual(entry["placeholder_services"]["o105"], m.INPUT_SERVICES + "-new")
+
+    def test_planning_allows_used_stream_discovered_service_without_stream_check(self):
+        source = {"id": "old", "inputType": "XGRESS",
+                  "xgressSettings": {"interface": "Data5", "targetIp": "239.1.2.3", "targetUdp": 5000,
+                                     "vlanId": 0, "sourceIp": "192.0.2.1"}}
+        auto = {"id": "o105", "source": {"id": "old"}, "xgressSettings": {
+            "serviceId": 105, "serviceUserName": "Program 105", "serviceLossTriggers": {"triggerMode": "Default"}}}
+        paths = {m.SOURCES + "/old": source, m.SOURCES + "/old/InputServices": {"InputServices": [auto]},
+                 m.SOURCES + "/old/Status": {}, m.INPUT_SERVICES + "/o105": auto}
+        self.migrator.get = Mock(side_effect=lambda path: copy.deepcopy(paths[path]))
+        self.migrator.consumers_of = Mock(return_value=([("output_service", "s")], []))
+        self.migrator.snapshot_consumer = Mock(return_value={
+            "key": ["output_service", "s"], "routing": {"inputService": {"id": "o105"}}, "outputs": []})
+        self.migrator.checkpoint = Mock()
+        for skip in (True, False):
+            with self.subTest(skip_stream_check=skip):
+                self.migrator.skip_stream_check = skip
+                entry = {"input": source, "state": "planned"}
+                self.migrator.plan_input(entry, {}, [], [source], "Data1")
+                self.assertEqual(entry["state"], "planned", entry.get("error"))
+
+    def test_placeholder_name_is_accepted_only_for_created_discovered_service(self):
+        original = {"id": "old105", "xgressSettings": {"serviceId": 105, "serviceUserName": "Program 105",
+                    "serviceLossTriggers": {"triggerMode": "Default"}}}
+        current = copy.deepcopy(original)
+        current["xgressSettings"]["serviceUserName"] = "Service 105"
+        self.migrator.service_settings = Mock(side_effect=lambda s: copy.deepcopy(s["xgressSettings"]))
+        entry = {"placeholder_services": {"old105": "new105"}}
+        expected = self.migrator.expected_service_settings(original, "new105", current, entry)
+        self.assertEqual(expected, current["xgressSettings"])
+        self.assertIn("Default triggers retained", entry["warning"])
+        self.assertEqual(self.migrator.expected_service_settings(original, "other", current, entry),
+                         original["xgressSettings"])
+        current["xgressSettings"]["serviceUserName"] = "unexpected"
+        self.assertEqual(self.migrator.expected_service_settings(original, "new105", current, entry),
+                         original["xgressSettings"])
+
+    def test_only_approved_output_placeholder_names_are_accepted(self):
+        expected = {"services": [{"output": {"name": "Program 105", "forceName": False}},
+                                 {"output": {"name": "Other", "forceName": False}}]}
+        current = {"services": [{"output": {"name": "Service 105", "forceName": False}},
+                                {"output": {"name": "Unexpected", "forceName": False}}]}
+        self.migrator.accept_placeholder_names(expected, current, ["a", "b"], {"a": "Service 105"})
+        self.assertEqual(expected["services"][0]["output"]["name"], "Service 105")
+        self.assertEqual(expected["services"][1]["output"]["name"], "Other")
+
+    def test_rolled_back_services_are_forgotten_even_if_vdcm_deleted_them(self):
+        self.migrator.restore_outputs = Mock()
+        self.migrator.delete_resource = Mock()
+        self.migrator.delete_source = Mock()
+        self.migrator.checkpoint = Mock()
+        self.migrator.get = Mock(return_value={"InputServices": []})
+        self.migrator._known_ids[m.INPUT_SERVICES] = {"gone", "kept"}
+        entry = {"input": {"id": "old"}, "state": "source_created", "new_source_id": "new",
+                 "service_id_map": {"old1": "gone"}, "applied": [], "created_joins": [],
+                 "snapshot": {"consumers": [], "outputs": {}}}
+        self.migrator.rollback_input(entry)
+        self.assertEqual(entry["state"], "rolled_back")
+        self.assertEqual(self.migrator._known_ids[m.INPUT_SERVICES], {"kept"})
+
+    def test_original_services_are_deleted_before_its_join(self):
+        deleted = []
+        def delete(path):
+            if path.endswith("/s2"):
+                raise m.APIError("DELETE", path, 409, "Delete not possible")
+            deleted.append(path)
+        self.migrator.delete_resource = Mock(side_effect=delete)
+        self.migrator.delete_source = Mock()
+        self.migrator.checkpoint = Mock()
+        entry = {"snapshot": {"source": {"id": "src", "xgressSettings": {
+            "interface": "Data5", "targetIp": "239.1.1.1", "vlanId": 0}},
+            "services": [{"id": "s1"}, {"id": "s2"}], "joins": [{"id": "join"}]}}
+        with self.assertRaises(m.APIError):
+            self.migrator.delete_original_input(entry, "Data1", [])
+        self.assertEqual(deleted, [m.INPUT_SERVICES + "/s1"])
+        self.migrator.delete_source.assert_not_called()
+
+    def test_rollback_of_reused_input_never_deletes_existing_destination(self):
+        self.migrator.restore_outputs = Mock()
+        self.migrator.delete_source = Mock()
+        self.migrator.delete_resource = Mock()
+        self.migrator.checkpoint = Mock()
+        entry = {"input": {"id": "old"}, "state": "source_created", "new_source_id": "dest",
+                 "reused_destination": True, "created_services": ["new-service"], "applied": [],
+                 "snapshot": {"consumers": [], "outputs": {}}}
+        with self.assertLogs(level="ERROR"):
+            self.migrator.rollback_input(entry)
+        self.assertEqual(entry["state"], "rollback_failed")
+        self.assertIn("new-service", entry["rollback_error"])
+        self.migrator.delete_source.assert_not_called()
+        self.migrator.delete_resource.assert_not_called()
+
+    def test_reused_input_not_receiving_does_not_create_services(self):
+        source = {"id": "old", "inputType": "XGRESS",
+                  "xgressSettings": {"interface": "Data5", "sourceIp": "192.0.2.1"}}
+        target = copy.deepcopy(source)
+        target["id"] = "dest"
+        target["xgressSettings"]["interface"] = "Data1"
+        self.migrator.get = Mock(side_effect=lambda path: copy.deepcopy(
+            {m.SOURCES + "/old": source, m.SOURCES + "/dest": target}[path]))
+        self.migrator.wait_input_present = Mock(side_effect=m.MigrationError("no stream"))
+        self.migrator.create = Mock()
+        self.migrator.checkpoint = Mock()
+        entry = {"snapshot": {"source": source, "services": [{"id": "service"}],
+                              "reusable_input": {"source": target}}}
+        with self.assertRaisesRegex(m.MigrationError, "no stream"):
+            self.migrator.migrate_input(entry, "Data1")
+        self.migrator.create.assert_not_called()
+
+    def test_mode_switch_blocks_inputs_whose_source_or_join_changed(self):
+        backup = {"id": "b", "xgressSettings": {"interface": "Data1", "sourceIps": ["192.0.2.9"]}}
+        source = {"id": "source", "inputType": "XGRESS",
+                  "xgressSettings": {"interface": "Data5", "targetIp": "239.1.2.3", "vlanId": 0,
+                                     "targetUdp": 5000, "sourceIps": ["192.0.2.1"],
+                                     "tsBackup": {"backupTSs": [backup]}}}
+        join = {"id": "join", "interface": "Data5", "targetIp": "239.1.2.3", "vlanId": 0,
+                "filter": "Include", "sourceIps": ["192.0.2.1"], "enable": True}
+        other = {**join, "id": "other", "targetIp": "239.9.9.9"}
+        self.migrator.schemas.payload.side_effect = lambda path, method, value: copy.deepcopy(value)
+        for change in ("none", "udp", "join", "source_ips", "gone"):
+            with self.subTest(change=change):
+                manual_source = copy.deepcopy(source)
+                manual_joins = [copy.deepcopy(join), {**other, "enable": False}]
+                if change == "source_ips":
+                    manual_source["xgressSettings"]["sourceIps"] = ["192.0.2.2"]
+                else:
+                    manual_source["xgressSettings"].pop("sourceIps")
+                    manual_source["xgressSettings"]["tsBackup"]["backupTSs"][0]["xgressSettings"].pop("sourceIps")
+                if change == "udp":
+                    manual_source["xgressSettings"]["targetUdp"] = 5001
+                if change == "join":
+                    manual_joins[0]["sourceIps"] = ["192.0.2.2"]
+                entry = {"input": source, "state": "planned"}
+                sources = [] if change == "gone" else [manual_source]
+                if change == "none":
+                    self.migrator.check_igmp_switch(entry, [join, other], sources, manual_joins)
+                    self.assertEqual(entry["state"], "planned")
+                else:
+                    with self.assertLogs(level="ERROR"):
+                        self.migrator.check_igmp_switch(entry, [join, other], sources, manual_joins)
+                    self.assertEqual(entry["state"], "blocked")
+                    self.assertIn("changed after mode switch", entry["error"])
+
+    def test_alternates_wait_for_vdcm_to_settle_on_the_same_on_air_source(self):
+        original = {"alternateSources": [{"sourceServiceId": "old", "activeState": "Inactive",
+                                          "backupServices": [{"backupServiceId": "b", "activeState": "Active"}]}]}
+        settled = m.remap(original, {"old": "new"})
+        flipped = copy.deepcopy(settled)
+        flipped["alternateSources"][0]["activeState"] = "Active"
+        flipped["alternateSources"][0]["backupServices"][0]["activeState"] = "Inactive"
+        self.migrator.schemas.project.side_effect = lambda value, schema, location=None: m.without_key(value, "activeState")
+        self.migrator.alternates_target = Mock(side_effect=lambda path, value, mapping: m.without_key(
+            m.remap(value, mapping), "activeState"))
+        for states, timeout, fails in (([flipped, settled], 5, False), ([flipped, flipped], 0, True)):
+            with self.subTest(fails=fails), patch.object(m.time, "sleep"):
+                self.migrator.verify_timeout = timeout
+                self.migrator.get = Mock(side_effect=copy.deepcopy(states))
+                if fails:
+                    with self.assertRaisesRegex(m.MigrationError, "selection changed"):
+                        self.migrator.apply_alternates("/alt", original, {"old": "new"})
+                else:
+                    self.migrator.apply_alternates("/alt", original, {"old": "new"})
+                self.migrator.write.assert_not_called()
+
+    def test_output_routing_put_keeps_service_force_flags(self):
+        # vDCM sets forceName whenever the routing PUT sends 'name'; the routing view has no flags.
+        states = iter([{"inputService": {"id": "old"}}])
+        self.migrator.get = Mock(side_effect=lambda path: next(states, {"inputService": {"id": "new"}}))
+        self.migrator.apply_alternates = Mock()
+        self.migrator.schemas.payload.side_effect = lambda path, method, value: copy.deepcopy(value)
+        routing = {"inputService": {"id": "old"},
+                   "outputService": {"name": "CMT SD", "sid": 102, "outputTS": {"id": "ts", "name": "TS"}}}
+        consumer = {"key": ("output_service", "s1"), "routing": routing, "alternates": {},
+                    "force": {"forceName": False, "forceSID": False}}
+        self.migrator.apply_consumer(consumer, {"old": "new"}, {})
+        (method, path, body), = [c.args for c in self.migrator.write.call_args_list]
+        self.assertEqual((method, body["inputService"]), ("PUT", {"id": "new"}))
+        self.assertEqual(body["outputService"], {"name": "CMT SD", "sid": 102, "outputTS": {"id": "ts"},
+                                                 "forceName": False, "forceSID": False})
+
     def test_abr_flow_input_is_patched_never_put(self):
         # vDCM V26 answers any v3 ABR PUT with HTTP 500 and deletes the flow.
         states = iter([{"inputService": {"id": "old"}}])
@@ -495,6 +1358,98 @@ class InputSafetyTests(unittest.TestCase):
         with patch("time.sleep"):
             self.migrator.wait_input_present("new", require_main_stream=True)
         self.assertEqual(self.migrator.get.call_count, 4)
+
+    def test_skip_stream_check_does_not_wait_for_stream(self):
+        self.migrator.skip_stream_check = True
+        self.migrator.get = Mock(return_value={"inputPresent": False})
+        with self.assertLogs(level="WARNING"):
+            self.migrator.wait_input_present("new", require_main_stream=True)
+        self.migrator.get.assert_not_called()
+
+    def test_rescan_reads_only_consumer_collections_and_rejects_unreadable(self):
+        def scan(endpoints, workers):
+            self.migrator.unscanned.append([m.INPUT_SERVICES, "read timeout"])
+            return {}
+        self.migrator.unscanned = [["/api/v2/ABRServices", "403"]]
+        self.migrator.reference_scan = Mock(side_effect=scan)
+        with self.assertRaisesRegex(m.MigrationError, "read timeout"):
+            self.migrator.rescan(4)
+        self.assertEqual(self.migrator.reference_scan.call_args.args, (list(m.RESCAN_ENDPOINTS), 4))
+        self.assertEqual(self.migrator.unscanned, [["/api/v2/ABRServices", "403"]])
+
+    def test_replan_rereads_only_sources_and_joins(self):
+        scan = {m.SOURCES: {"Sources": []}, m.IGMP: {"igmp": []}, m.ROUTES: {"routes": ["kept"]}}
+        fresh = {m.SOURCES: {"Sources": [{"id": "new"}]}, m.IGMP: {"igmp": [{"id": "join"}]}}
+        self.migrator.get = Mock(side_effect=lambda path: fresh[path])
+        self.migrator.rescan = Mock()
+        self.migrator.plan_input = Mock()
+        self.migrator.replan_input({"input": {"id": "in"}}, scan, "Data1")
+        self.migrator.rescan.assert_not_called()
+        used, joins, sources = self.migrator.plan_input.call_args.args[1:4]
+        self.assertEqual(used, {**scan, **fresh})
+        self.assertEqual((joins, sources), ([{"id": "join"}], [{"id": "new"}]))
+        # Sharing only an output TS (e.g. an MPTS) cannot change the sources or joins planning uses.
+        snap = lambda ip: {"source": {"xgressSettings": {"targetIp": ip}}, "consumers": [], "outputs": {"mpts": {}}}
+        self.migrator.get.reset_mock()
+        self.migrator.replan_input({"input": {"id": "in"}, "snapshot": snap("239.0.0.1")}, scan, "Data1",
+                                   [{"input": {"id": "other"}, "snapshot": snap("239.0.0.2")}])
+        self.migrator.get.assert_not_called()
+        self.assertEqual(self.migrator.plan_input.call_args.args[1], scan)
+
+    def test_outputs_are_verified_per_routed_service_except_where_flows_feed_them(self):
+        consumers = [{"key": ["output_service", "a"], "outputs": ["mpts"]},
+                     {"key": ["output_service", "b"], "outputs": ["mpts"]},
+                     {"key": ["output_service", "c"], "outputs": ["flow-ts"]},
+                     {"key": ["flow", m.LTS, "f"], "outputs": ["flow-ts"]},
+                     {"key": ["ts_backup", "x", "xgressSettings"], "outputs": []}]
+        self.assertEqual(self.migrator.output_scope(consumers), {"mpts": {"a", "b"}, "flow-ts": None})
+        self.migrator.snapshot = Mock(return_value={"services": []})
+        self.migrator.normalized_signature = Mock(return_value={})
+        self.migrator.restore_outputs({"mpts": {"services": [], "scope": ["a", "b"]}}, {})
+        self.migrator.snapshot.assert_called_once_with("mpts", ["a", "b"])
+
+    def test_replan_only_when_earlier_input_touched_consumers_outputs_or_group(self):
+        def entry(id, ip, keys=(), outputs=()):
+            return {"input": {"id": id}, "snapshot": {
+                "source": {"xgressSettings": {"targetIp": ip, "vlanId": 0}},
+                "consumers": [{"key": list(k)} for k in keys], "outputs": dict.fromkeys(outputs)}}
+        first = entry("a", "239.0.0.1", [("output_service", "s1")], ["ts1"])
+        cases = {"independent": (entry("b", "239.0.0.2", [("output_service", "s2")], ["ts2"]), False),
+                 "shared consumer": (entry("b", "239.0.0.2", [("output_service", "s1")]), True),
+                 "shared output": (entry("b", "239.0.0.2", outputs=["ts1"]), True),
+                 "same group": (entry("b", "239.0.0.1"), True),
+                 "ts backup of earlier": (entry("b", "239.0.0.2", [("ts_backup", "a", "xgressSettings")]), True)}
+        for name, (later, expected) in cases.items():
+            with self.subTest(name):
+                self.assertIs(self.migrator.needs_replan(later, [first]), expected)
+        # The earlier input was this input's TS backup, so it repointed this input's backup list.
+        backup = entry("a", "239.0.0.9", [("ts_backup", "b", "xgressSettings")])
+        self.assertIs(self.migrator.needs_replan(entry("b", "239.0.0.2"), [backup]), True)
+
+    def test_originals_deleted_after_one_scan_and_kept_when_still_referenced(self):
+        def entry(id):
+            return {"input": {"id": id}, "state": "consumers_repointed", "new_source_id": "new-" + id,
+                    "snapshot": {"source": {"id": id}, "services": []}}
+        done, referenced, failed = entry("done"), entry("referenced"), entry("failed")
+        self.migrator.entries = [done, referenced, failed, {"input": {"id": "x"}, "state": "blocked"}]
+        self.migrator.rescan = Mock(return_value={m.SOURCES: {"Sources": [{"id": "done"}]}})
+        self.migrator.consumers_of = Mock(side_effect=lambda scan, source, services: (
+            [("output_service", "s")] if source["id"] == "referenced" else [], []))
+        deleted = []
+        def delete(entry, destination, sources):
+            if entry is failed:
+                raise m.MigrationError("409")
+            deleted.append((entry["input"]["id"], [s["id"] for s in sources]))
+        self.migrator.delete_original_input = Mock(side_effect=delete)
+        self.migrator.checkpoint = Mock()
+        with self.assertLogs(level="INFO"):
+            self.migrator.finish_inputs("Data1")
+        self.migrator.rescan.assert_called_once()
+        self.assertEqual(deleted, [("done", ["done"])])
+        self.assertEqual([e["state"] for e in (done, referenced, failed)],
+                         ["migrated", "original_kept", "failed_manual_action"])
+        self.assertIn("new-referenced", referenced["error"])
+        self.assertIn("output_service", referenced["error"])
 
     def rollback_entry(self, references):
         entry = {"input": {"id": "orig"}, "state": "input_present", "new_source_id": "new",
@@ -940,6 +1895,48 @@ class ConcurrencyTests(unittest.TestCase):
         self.assertEqual(len(successes), 1)
         self.assertEqual(len(errors), 1)
         self.assertIn("existing resource", errors[0])
+
+    def test_deleted_id_reused_by_vdcm_can_be_created_again(self):
+        exists = set()
+        client = Mock()
+        def request(method, path, body=None):
+            if method == "POST":
+                exists.add("reused")
+                return {"id": "reused"}
+            if method == "DELETE":
+                exists.discard("reused")
+                return None
+            if path == m.SOURCES:
+                return {"Sources": []}
+            if path.rpartition("/")[2] in exists:
+                return {"id": "reused"}
+            raise m.APIError(method, path, 404, "missing")
+        client.request.side_effect = request
+        with tempfile.TemporaryDirectory() as directory:
+            migrator = m.InputMigrator(client, Mock(), Path(directory), verify_timeout=0.001)
+            migrator.create(m.SOURCES, "Sources", {}, {}, "new_source_id")
+            migrator.delete_resource(m.resource_path(m.SOURCES, "reused"))
+            self.assertEqual(migrator.create(m.SOURCES, "Sources", {}, {}, "new_source_id")["id"], "reused")
+
+    def test_input_journal_leaves_snapshots_to_their_own_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            migrator = m.InputMigrator(Mock(), Mock(), Path(directory))
+            migrator.entries = [{"input": {"id": "a"}, "state": "planned", "snapshot": {"outputs": {"big": 1}}}]
+            migrator.checkpoint()
+            self.assertEqual(json.loads((Path(directory) / "results.json").read_text()),
+                             [{"input": {"id": "a"}, "state": "planned"}])
+            self.assertIn("snapshot", migrator.entries[0])
+
+    def test_ids_seeded_from_scan_skip_the_read_and_still_reject_existing_resources(self):
+        client = Mock()
+        client.request.side_effect = lambda method, path, body=None: {"id": "existing"}
+        with tempfile.TemporaryDirectory() as directory:
+            migrator = m.InputMigrator(client, Mock(), Path(directory), verify_timeout=0.001)
+            migrator.seed_known_ids({m.SOURCES: {"Sources": [{"id": "existing"}]}})
+            with self.assertRaisesRegex(m.MigrationError, "existing resource"):
+                migrator.create(m.SOURCES, "Sources", {}, {}, "new_source_id")
+        self.assertEqual([c.args[:2] for c in client.request.call_args_list],
+                         [("POST", m.SOURCES + "?results=true")])
 
 
 if __name__ == "__main__":

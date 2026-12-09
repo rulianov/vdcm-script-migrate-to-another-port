@@ -10,18 +10,21 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import datetime as dt
 import getpass
 import hashlib
+import html
 import http.client
+import io
 import json
 import logging
 import math
 import os
 from pathlib import Path
 import re
+import signal
 import ssl
 import sys
 import threading
 import time
-from typing import Any, Callable
+from typing import Any, Callable, Collection
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -31,6 +34,7 @@ import zipfile
 
 
 TS = "/api/v2/OutputTSs"
+REST_CONFIG = "/api/RestConfig"
 SERVICES = "/api/v2/OutputServices"
 ROUTES = "/api/v3/OutputServiceRoutings"
 TS_PARTS = (
@@ -40,7 +44,22 @@ TS_PARTS = (
 )
 SERVICE_PARTS = ("Alternates", "Components", "Processing", "SiComponents")
 COLLECTIONS = ("RealignmentMux", "SiComponents/OtherTables")
+SNAPSHOT_WORKERS = 4
+NOT_READ = object()
+KEEPALIVE_IDLE = 10.0
+PROGRESS_INTERVAL = 15.0
 IDENTITY = {"id", "url", "sw_ref", "legacyUUID"}
+_read_pool: ThreadPoolExecutor | None = None
+_read_pool_lock = threading.Lock()
+
+
+def read_pool() -> ThreadPoolExecutor:
+    """Long-lived reader threads, so their kept-alive connections are reused across snapshots."""
+    global _read_pool
+    with _read_pool_lock:
+        if _read_pool is None:
+            _read_pool = ThreadPoolExecutor(SNAPSHOT_WORKERS, thread_name_prefix="read")
+        return _read_pool
 
 
 class MigrationError(Exception):
@@ -73,9 +92,61 @@ class APIError(MigrationError):
         )
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
+class KeepAliveOpener:
+    """urllib-compatible opener that keeps its HTTPS connection open (one opener per thread).
+
+    urllib opens a new TCP+TLS connection for every request (about three extra round trips);
+    reusing it makes small vDCM requests about 3x faster. Redirects are not followed.
+    """
+
+    def __init__(self, context: ssl.SSLContext):
+        self.context = context
+        self.connection: http.client.HTTPSConnection | None = None
+        self.origin: tuple[str, int] | None = None
+        self.last_used = 0.0
+
+    def close(self) -> None:
+        if self.connection is not None:
+            self.connection.close()
+        self.connection = None
+
+    def open(self, request: urllib.request.Request, timeout: float) -> io.BytesIO:
+        url = urllib.parse.urlsplit(request.full_url)
+        origin = (url.hostname or "", url.port or 443)
+        # vDCM drops connections idle for 20-45 s; never send on one that may be closing.
+        reused = (self.connection is not None and self.origin == origin
+                  and time.monotonic() - self.last_used < KEEPALIVE_IDLE)
+        if not reused:
+            self.close()
+            self.connection = http.client.HTTPSConnection(*origin, timeout=timeout, context=self.context)
+            self.origin = origin
+        connection = self.connection
+        connection.timeout = timeout
+        if connection.sock is not None:
+            connection.sock.settimeout(timeout)
+        method = request.get_method()
+        try:
+            connection.request(method, url.path + ("?" + url.query if url.query else ""),
+                               body=request.data, headers=dict(request.header_items()))
+            response = connection.getresponse()
+            body = response.read()
+        except (http.client.RemoteDisconnected, ConnectionResetError, BrokenPipeError):
+            self.close()
+            # A kept-alive connection closed by the server: only reads are resent, because
+            # the outcome of a write is unknown and must never be repeated blindly.
+            if reused and method == "GET":
+                return self.open(request, timeout)
+            raise
+        except BaseException:
+            self.close()
+            raise
+        self.last_used = time.monotonic()
+        if response.will_close:
+            self.close()
+        if not 200 <= response.status < 300:
+            raise urllib.error.HTTPError(request.full_url, response.status, response.reason,
+                                         response.headers, io.BytesIO(body))
+        return io.BytesIO(body)
 
 
 def host_url(value: str) -> str:
@@ -97,9 +168,11 @@ def host_url(value: str) -> str:
 class Client:
     def __init__(self, base: str, username: str, password: str, *,
                  insecure: bool = False, ca_file: str | None = None,
-                 timeout: float = 20, read_retries: int = 2):
+                 timeout: float | None = None, read_retries: int = 2):
         self.base, self.username, self.password = base, username, password
-        self.timeout, self.read_retries = timeout, read_retries
+        self.timeout = 20 if timeout is None else timeout
+        self.read_timeout = 120 if timeout is None else timeout
+        self.read_retries = read_retries
         self.token, self.token_at = "", 0.0
         self._auth_lock = threading.RLock()
         self._transport = threading.local()
@@ -110,16 +183,13 @@ class Client:
         self._context = context
 
     @property
-    def opener(self) -> urllib.request.OpenerDirector:
+    def opener(self) -> KeepAliveOpener:
         if not hasattr(self._transport, "opener"):
-            self._transport.opener = urllib.request.build_opener(
-                urllib.request.ProxyHandler({}), NoRedirect(),
-                urllib.request.HTTPSHandler(context=self._context),
-            )
+            self._transport.opener = KeepAliveOpener(self._context)
         return self._transport.opener
 
     @opener.setter
-    def opener(self, value: urllib.request.OpenerDirector) -> None:
+    def opener(self, value: KeepAliveOpener) -> None:
         self._transport.opener = value
 
     def redact(self, text: str) -> str:
@@ -142,7 +212,8 @@ class Client:
             self.base + path, data=data, headers=headers, method=method,
         )
         try:
-            with self.opener.open(request, timeout=self.timeout) as response:
+            timeout = self.read_timeout if method == "GET" else self.timeout
+            with self.opener.open(request, timeout=timeout) as response:
                 raw = response.read().decode("utf-8", errors="replace")
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace") or str(exc.reason)
@@ -310,6 +381,17 @@ class Schemas:
         return self.project(value, self.operation(path, method), writing=True, location=path)
 
 
+def unescape_strings(value: Any) -> Any:
+    """vDCM returns input service strings HTML-escaped and escapes them again on write."""
+    if isinstance(value, str):
+        return html.unescape(value)
+    if isinstance(value, dict):
+        return {k: unescape_strings(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [unescape_strings(v) for v in value]
+    return value
+
+
 def difference(expected: Any, actual: Any, location: str = "") -> list[str]:
     if isinstance(expected, dict) and isinstance(actual, dict):
         result = []
@@ -344,9 +426,16 @@ def alternate_activation(value: Any) -> dict[str, Any]:
     sources = rows(value, "alternateSources")
     if not sources:
         return {"active": None, "groups": []}
-    active = [i for i, source in enumerate(sources) if source.get("activeState") == "Active"]
+    on_air = lambda item: item.get("activeState") == "Active"
+    # A group is on air through its main source or one of its backups; while a backup is on air,
+    # vDCM reports the group's main source as Inactive.
+    active = [i for i, source in enumerate(sources)
+              if on_air(source) or any(on_air(backup) for backup in source.get("backupServices", []))]
     if len(active) != 1:
-        raise MigrationError("Cannot unambiguously identify the active alternate source")
+        states = "; ".join(f"{source.get('alternateSourceName', i)}: main {source.get('activeState')}, backups "
+                           f"{[b.get('activeState') for b in source.get('backupServices', [])]}"
+                           for i, source in enumerate(sources))
+        raise MigrationError(f"Cannot unambiguously identify the active alternate source ({states})")
 
     def backup_index(backups: list[dict[str, Any]]) -> int:
         selected = [i + 1 for i, backup in enumerate(backups) if backup.get("activeState") == "Active"]
@@ -562,37 +651,57 @@ class Migrator:
                 raise MigrationError(f"Verification failed for {path}: " + "; ".join(errors))
             time.sleep(0.5)
 
-    def part(self, path: str, method: str) -> dict[str, Any]:
-        raw = self.get(path)
+    def get_many(self, paths: list[str]) -> list[Any]:
+        # vDCM answers small GETs concurrently (about 3x faster with 4 threads); large
+        # collections are serialized by the appliance, so this is only used for item reads.
+        if len(paths) < 2:
+            return [self.get(path) for path in paths]
+        return list(read_pool().map(self.get, paths))
+
+    def part(self, path: str, method: str, raw: Any = NOT_READ) -> dict[str, Any]:
+        raw = self.get(path) if raw is NOT_READ else raw
         schema = self.schemas.operation(path, method)
         return {"raw": raw, "method": method, "schema": schema,
                 "config": self.schemas.project(raw, schema, location=path)}
 
-    def snapshot(self, output_id: str) -> dict[str, Any]:
+    def snapshot(self, output_id: str, scope: Collection[str] | None = None) -> dict[str, Any]:
+        """Snapshot an output TS; with a scope only those of its output services (TS parts always).
+
+        A 45-service MPTS takes about 330 GETs to snapshot fully; an input feeding one of its
+        services only needs the TS parts and that service.
+        """
         path = resource_path(TS, output_id)
-        raw = self.get(path)
-        snapshot = {"output": raw, "parts": {}, "collections": {}, "services": []}
-        for suffix in TS_PARTS:
+        collection_paths = [path + "/" + suffix for suffix in COLLECTIONS]
+        first = self.get_many([path, *(path + "/" + suffix for suffix in TS_PARTS),
+                               *collection_paths, path + "/OutputServices"])
+        raw, part_raws = first[0], first[1:1 + len(TS_PARTS)]
+        collection_raws, services = first[1 + len(TS_PARTS):-1], rows(first[-1], "OutputServices")
+        if scope is not None:
+            services = [service for service in services if service["id"] in scope]
+        items = [(suffix, resource_path(collection_path, item["id"]))
+                 for suffix, collection_path, listed in zip(COLLECTIONS, collection_paths, collection_raws)
+                 for item in rows(listed, suffix.split("/")[-1])]
+        per_service = [[resource_path(SERVICES, service["id"]), resource_path(ROUTES, service["id"]),
+                        *(resource_path(SERVICES, service["id"]) + "/" + suffix for suffix in SERVICE_PARTS),
+                        resource_path(SERVICES, service["id"]) + "/Pids"] for service in services]
+        second = iter(self.get_many([item_path for _, item_path in items]
+                                    + [p for paths in per_service for p in paths]))
+        snapshot = {"output": raw, "parts": {}, "collections": {}, "services": [],
+                    "scope": None if scope is None else sorted(scope)}
+        for suffix, part_raw in zip(TS_PARTS, part_raws):
             method = "PATCH" if suffix.endswith("TablePlayout") else "PUT"
-            snapshot["parts"][suffix] = self.part(path + "/" + suffix, method)
-        for suffix in COLLECTIONS:
-            collection_path = path + "/" + suffix
-            key = suffix.split("/")[-1]
-            collection = rows(self.get(collection_path), key)
+            snapshot["parts"][suffix] = self.part(path + "/" + suffix, method, part_raw)
+        for suffix, collection_path in zip(COLLECTIONS, collection_paths):
             schema = self.schemas.operation(collection_path, "POST")
-            snapshot["collections"][suffix] = [
-                {"raw": self.get(resource_path(collection_path, item["id"])), "schema": schema}
-                for item in collection
-            ]
-        for service in rows(self.get(path + "/OutputServices"), "OutputServices"):
-            service_path = resource_path(SERVICES, service["id"])
-            detail = self.get(service_path)
-            routing = self.get(resource_path(ROUTES, service["id"]))
+            snapshot["collections"][suffix] = [{"raw": next(second), "schema": schema}
+                                               for item_suffix, _ in items if item_suffix == suffix]
+        for paths in per_service:
+            detail, routing = next(second), next(second)
             snapshot["services"].append({
                 "output": detail, "routing": routing,
-                "parts": {suffix: self.part(service_path + "/" + suffix, "PUT")
+                "parts": {suffix: self.part(paths[0] + "/" + suffix, "PUT", next(second))
                           for suffix in SERVICE_PARTS},
-                "pids": self.get(service_path + "/Pids"),
+                "pids": next(second),
             })
         return snapshot
 
@@ -610,14 +719,30 @@ class Migrator:
             } for s in snapshot["services"]],
         }
 
+    JOURNAL_OMIT: tuple[str, ...] = ()
+
     def checkpoint(self) -> None:
         with self._journal_lock:
-            atomic_json(self.journal_path, self.entries)
+            atomic_json(self.journal_path, [{k: v for k, v in entry.items() if k not in self.JOURNAL_OMIT}
+                                            for entry in self.entries] if self.JOURNAL_OMIT else self.entries)
 
     def write(self, method: str, path: str, body: Any = None) -> Any:
         logging.info("%s %s", method, path)
         self.checkpoint()
         return self.client.request(method, path, body)
+
+    def forget_id(self, path: str) -> None:
+        # vDCM reuses freed IDs, so a later POST may legitimately return a deleted one.
+        collection, _, quoted = path.rpartition("/")
+        with self._creation_lock:
+            self._known_ids.get(collection, set()).discard(urllib.parse.unquote(quoted))
+
+    def seed_known_ids(self, responses: dict[str, Any]) -> None:
+        """Take existing IDs from collections already read, instead of re-reading them at the first POST."""
+        with self._creation_lock:
+            for collection, key in ((SOURCES, "Sources"), (INPUT_SERVICES, "InputServices"), (IGMP, "igmp")):
+                if collection in responses and collection not in self._known_ids:
+                    self._known_ids[collection] = {v["id"] for v in rows(responses[collection], key)}
 
     def create(self, collection: str, key: str, payload: Any,
                entry: dict[str, Any], id_key: str) -> dict[str, Any]:
@@ -917,6 +1042,7 @@ class Migrator:
                     raise
                 deleted = True
             if deleted:
+                self.forget_id(source_path)
                 entry["state"] = "source_deleted"
                 self.checkpoint()
                 if original.get("name"):
@@ -1135,6 +1261,7 @@ class Migrator:
 
 
 SOURCES = "/api/v2/Sources"
+STREAM_CREATION_MODE = "/api/v2/AppSettings/Xgress/Configuration/IpStreamCreationMode"
 INPUT_SERVICES = "/api/v2/InputServices"
 IGMP = "/api/v2/AppSettings/Xgress/igmp"
 LTS = "/api/v2/LinearTranscodeServices"
@@ -1185,6 +1312,9 @@ ROUTE_COLLECTIONS = (ROUTES, "/api/v2/OutputServiceRoutings")
 # Endpoints that can embed input references and are repointed by this tool.
 CONSUMER_ENDPOINTS = (SOURCES, INPUT_SERVICES, *ROUTE_COLLECTIONS, OUTPUT_ALTERNATES,
                       PROCESSING_ALTERNATES, LTS, ABR, LOOP_THROUGH)
+RESCAN_ENDPOINTS = tuple(e for e in (*CONSUMER_ENDPOINTS, IGMP) if e != ROUTE_COLLECTIONS[1])
+# The final re-scan skips v2 OutputServiceRoutings: it is another view of the v3 routing table
+# (same items and input references on V26) and costs vDCM 12 s to build. Planning reads both.
 SCAN_EXCLUDE = re.compile(
     r"(?i)status|statistic|bitrate|/log|alarm|swagger|metric|license|event|backup/|"
     r"history|reset|bulkactivate|settingsbackup")
@@ -1200,6 +1330,35 @@ def prune_empty(value: Any) -> Any:
     if isinstance(value, list):
         return [prune_empty(v) for v in value]
     return value
+
+
+def without_key(value: Any, key: str) -> Any:
+    if isinstance(value, dict):
+        return {k: without_key(v, key) for k, v in value.items() if k != key}
+    if isinstance(value, list):
+        return [without_key(v, key) for v in value]
+    return value
+
+
+def discovered_service(service: dict[str, Any]) -> bool:
+    """True for a service vDCM manages from the stream (default name and settings).
+
+    V26 can rename such a service to 'Service <id>' when it is POSTed and delete it when its name
+    is set back.
+    """
+    settings = service.get("xgressSettings") or {}
+    sid = settings.get("serviceId")
+    return (settings.get("serviceUserName") in (None, "", f"Program {sid}", f"Service {sid}")
+            and (settings.get("serviceLossTriggers") or {}).get("triggerMode") in (None, "Default")
+            and not settings.get("syncId") and not settings.get("scte35Offset"))
+
+
+def ts_backup_config(settings: Any) -> dict[str, Any]:
+    """Comparable TS backup configuration; activeBackupTS (0=main) is the live selection, not config."""
+    backup = dict(((settings or {}).get("tsBackup") or {}) if isinstance(settings, dict) else {})
+    backup.pop("activeBackupTS", None)
+    backup["backupTSs"] = [b.get("id") for b in backup.get("backupTSs") or [] if isinstance(b, dict)]
+    return backup
 
 
 def reference_hits(value: Any, targets: dict[str, str], path: str = "") -> list[tuple[str, str]]:
@@ -1270,9 +1429,19 @@ class InputMigrator(Migrator):
     created on the destination, consumers are repointed and the original is deleted.
     """
 
-    def __init__(self, *args: Any, input_timeout: float = 60, **kwargs: Any):
+    # Snapshots are written to <input-id>.json whenever an input is (re)planned. Keeping them in
+    # the journal made it 61 MB for 134 inputs, 1.8 s for each of its ~1,500 rewrites.
+    JOURNAL_OMIT = ("snapshot",)
+
+    def __init__(self, *args: Any, input_timeout: float = 60, skip_stream_check: bool = False,
+                 **kwargs: Any):
         super().__init__(*args, **kwargs)
         self.input_timeout = input_timeout
+        self.skip_stream_check = skip_stream_check
+        self.scan_workers = 1
+        # True when the appliance runs IGMP_Mode=Managed, where vDCM gives every input a join.
+        self.managed_joins = False
+        self.stream_creation_mode: str | None = None
         self.unscanned: list[list[str]] = []
 
     # ----- planning -----------------------------------------------------------------
@@ -1286,6 +1455,8 @@ class InputMigrator(Migrator):
         """GET every collection once; endpoints that cannot be read are reported, not ignored."""
         results: dict[str, Any] = {}
         lock = threading.Lock()
+        started = time.monotonic()
+        progress = {"done": 0, "logged": started}
 
         def fetch(endpoint: str) -> None:
             try:
@@ -1293,11 +1464,18 @@ class InputMigrator(Migrator):
             except APIError as exc:
                 with lock:
                     self.unscanned.append([endpoint, str(exc)[:500]])
-                return
+                value = None
             with lock:
-                results[endpoint] = value
+                if value is not None:
+                    results[endpoint] = value
+                progress["done"] += 1
+                # vDCM needs 10+ s per large collection; show that the scan is progressing.
+                if time.monotonic() - progress["logged"] >= PROGRESS_INTERVAL:
+                    progress["logged"] = time.monotonic()
+                    logging.info("Read %d/%d API collections", progress["done"], len(endpoints))
 
         run_batch(list(endpoints), workers, fetch)
+        logging.info("Read %d API collections in %.0fs", len(endpoints), time.monotonic() - started)
         return results
 
     def consumers_of(self, scan: dict[str, Any], source: dict[str, Any],
@@ -1330,7 +1508,9 @@ class InputMigrator(Migrator):
             service = self.get(service_path)
             return {"key": list(key), "routing": self.get(resource_path(ROUTES, key[1])),
                     "alternates": self.get(service_path + "/Alternates"),
-                    "outputs": [service["outputTS"]["id"]]}
+                    "outputs": [service["outputTS"]["id"]],
+                    "force": {k: service[k] for k in ("forceName", "forceSID")
+                              if isinstance(service.get(k), bool)}}
         if kind == "flow":
             flow_path = resource_path(key[1], key[2])
             flow = self.get(flow_path)
@@ -1343,6 +1523,93 @@ class InputMigrator(Migrator):
             return {"key": list(key), "routing": routing,
                     "ltts": self.get(resource_path(LTTS, routing["outputLTTS"]["id"])), "outputs": []}
         raise MigrationError(f"Unsupported consumer {key}")
+
+    def reusable_input(self, source: dict[str, Any], services: list[dict[str, Any]],
+                       candidate: dict[str, Any], scan: dict[str, Any]) -> dict[str, Any]:
+        existing = self.get(resource_path(SOURCES, candidate["id"]))
+        old_settings = source.get("xgressSettings") or {}
+        new_settings = existing.get("xgressSettings") or {}
+        sender = old_settings.get("sourceIp")
+        if sender in (None, "", "0.0.0.0", "::") or sender != new_settings.get("sourceIp"):
+            raise MigrationError(f"Destination input {candidate['id']} does not have the same verified source IP")
+        for key in ("targetIp", "targetUdp", "vlanId"):
+            if old_settings.get(key) != new_settings.get(key):
+                raise MigrationError(f"Destination input {candidate['id']} changed its {key}")
+        source_config = self.source_config(source)
+        destination_config = self.source_config(existing)
+        for value in (source_config, destination_config):
+            settings = value["xgressSettings"]
+            for key in ("interface", "tags", "sourceIp", "sourceIps", "TSID", "ONID", "tsBackup"):
+                settings.pop(key, None)
+        changes = difference(source_config, destination_config)
+        source_backup, destination_backup = ts_backup_config(old_settings), ts_backup_config(new_settings)
+        copy_backup = None
+        if existing["id"] in source_backup["backupTSs"]:
+            changes.append(f"TS backup: this input uses destination input {existing['id']} as its backup")
+        elif source_backup["backupTSs"] and not destination_backup["backupTSs"]:
+            # The destination gets this input's TS backup so the moved outputs keep it (user decision);
+            # outputs already on the destination gain it too. Rollback restores the destination.
+            copy_backup = {**source_backup, "backupTSs": [{"id": i} for i in source_backup["backupTSs"]]}
+        elif destination_backup["backupTSs"] and not source_backup["backupTSs"]:
+            changes.append(f"TS backup: destination has backup TSs {destination_backup['backupTSs']}, "
+                           "this input has none (its outputs would gain a backup)")
+        elif source_backup["backupTSs"]:
+            changes.extend(difference(source_backup, destination_backup, "/xgressSettings/tsBackup"))
+        if changes:
+            raise MigrationError(f"Destination input {candidate['id']} has different configuration: "
+                                 + "; ".join(changes))
+        # The planning scan predates inputs created by this run, so list the candidate directly.
+        listed = rows(self.get(resource_path(SOURCES, existing["id"]) + "/InputServices"), "InputServices")
+        destination_services = [self.get(resource_path(INPUT_SERVICES, item["id"])) for item in listed]
+        if any((service.get("source") or {}).get("id") != existing["id"] for service in destination_services):
+            raise MigrationError(f"Destination input {existing['id']} service inventory changed")
+        for group, label in ((services, source["id"]), (destination_services, existing["id"])):
+            ids = [(service.get("xgressSettings") or {}).get("serviceId") for service in group]
+            if any(not isinstance(sid, int) or isinstance(sid, bool) for sid in ids) or len(ids) != len(set(ids)):
+                raise MigrationError(f"Input {label} has missing or ambiguous service IDs")
+        destination_by_sid = {(service.get("xgressSettings") or {}).get("serviceId"): service
+                              for service in destination_services}
+        for service in services:
+            sid = (service.get("xgressSettings") or {}).get("serviceId")
+            if sid in destination_by_sid:
+                expected = self.service_settings(service)
+                actual = self.service_settings(destination_by_sid[sid])
+                expected.pop("serviceUserName", None)
+                actual.pop("serviceUserName", None)
+                changes = difference(expected, actual)
+                if changes:
+                    raise MigrationError(f"Destination serviceId {sid} has different settings: "
+                                         + "; ".join(changes))
+        source_tags, destination_tags = old_settings.get("tags") or [], new_settings.get("tags") or []
+        if (not isinstance(source_tags, list) or not isinstance(destination_tags, list)
+                or not all(isinstance(tag, str) for tag in source_tags + destination_tags)):
+            raise MigrationError("Input tags are not a list of strings")
+        copy_tags = list(source_tags) if source_tags and not destination_tags else None
+        return {"source": existing, "services": destination_services, "ts_backup": copy_backup,
+                "tags": copy_tags}
+
+    @staticmethod
+    def name_conflicts(services: list[dict[str, Any]], destination_services: list[dict[str, Any]],
+                       consumers: list[dict[str, Any]]) -> list[str]:
+        """Outputs that follow their input's name and would be renamed on air by the merge.
+
+        With forceName=false vDCM names an output service after its input service, so moving it
+        to a same-SID destination service with another name renames it (verified on V26).
+        """
+        by_sid = {(s.get("xgressSettings") or {}).get("serviceId"): s for s in destination_services}
+        by_id = {s["id"]: s for s in services}
+        conflicts = []
+        for consumer in consumers:
+            if consumer["key"][0] != "output_service" or (consumer.get("force") or {}).get("forceName") is not False:
+                continue
+            original = by_id.get((consumer["routing"].get("inputService") or {}).get("id"))
+            settings = (original or {}).get("xgressSettings") or {}
+            target = by_sid.get(settings.get("serviceId"))
+            new_name = ((target or {}).get("xgressSettings") or {}).get("serviceUserName")
+            if target is not None and new_name != settings.get("serviceUserName"):
+                conflicts.append(f"output service {consumer['key'][1]} (service ID {settings.get('serviceId')}): "
+                                 f"{settings.get('serviceUserName')!r} would become {new_name!r}")
+        return conflicts
 
     def plan_input(self, entry: dict[str, Any], scan: dict[str, Any], joins: list[dict[str, Any]],
                    sources: list[dict[str, Any]], destination: str) -> None:
@@ -1363,22 +1630,85 @@ class InputMigrator(Migrator):
             group = (settings.get("targetIp"), settings.get("vlanId"))
             old_joins = [j for j in joins if j.get("interface") == settings.get("interface")
                          and (j.get("targetIp"), j.get("vlanId")) == group]
+            source_ips = settings.get("sourceIps")
+            if source_ips and not any(j.get("sourceIps") == source_ips for j in old_joins):
+                blocking.append("Source IP filter has no matching source IGMP join; cannot preserve it")
             reused = []
+            join_update = None
+            sender = settings.get("sourceIp")
+            wanted = [{k: j.get(k) for k in ("filter", "sourceIps", "enable")} for j in old_joins]
             for join in [j for j in joins if j.get("interface") == destination
                          and (j.get("targetIp"), j.get("vlanId")) == group]:
-                wanted = [{k: j.get(k) for k in ("filter", "sourceIps", "enable")} for j in old_joins]
-                if {k: join.get(k) for k in ("filter", "sourceIps", "enable")} not in wanted:
-                    blocking.append(f"Destination IGMP join {join['id']} exists with different settings")
+                have = {k: join.get(k) for k in ("filter", "sourceIps", "enable")}
+                # Without a source join, an enabled destination join that admits the input's
+                # sender is equivalent and is reused as-is.
+                admits = (not old_joins and have["enable"] is not False
+                          and sender not in (None, "", "0.0.0.0", "::")
+                          and (sender in (have["sourceIps"] or [])) == (have["filter"] == "Include"))
+                sender_specific = (self.stream_creation_mode == "SourceIP_IP_UDP"
+                                   and sender not in (None, "", "0.0.0.0", "::")
+                                   and len(old_joins) == 1
+                                   and wanted[0] == {"filter": "Include", "sourceIps": [sender], "enable": True}
+                                   and have["filter"] == "Include" and have["enable"] is True
+                                   and isinstance(have["sourceIps"], list))
+                if sender_specific and sender in have["sourceIps"]:
+                    admits = True
+                elif sender_specific and join_update is None:
+                    join_update = {"id": join["id"], "before": have,
+                                   "after": {**have, "sourceIps": [*have["sourceIps"], sender]},
+                                   "sender": sender}
+                    admits = True
+                if have not in wanted and not admits:
+                    blocking.append(f"Destination IGMP join {join['id']} exists with different settings: "
+                                    f"{json.dumps(have)}; source join(s): {json.dumps(wanted)}, "
+                                    f"input sender: {sender!r}")
                 reused.append(join["id"])
+            managed_join = None
+            if not old_joins and not reused and self.managed_joins and sender not in (None, "", "0.0.0.0", "::"):
+                # In Managed mode vDCM gives each input an Include join for its sender, but inputs
+                # created during the run (Manual mode) get none and keep none after Managed is
+                # restored; create the join vDCM would have created (verified on V26).
+                managed_join = {"interface": destination, "targetIp": settings.get("targetIp"),
+                                "vlanId": settings.get("vlanId"), "filter": "Include",
+                                "sourceIps": [sender], "enable": True}
             duplicates = [s["id"] for s in sources if s.get("inputType") == "XGRESS"
                           and (s.get("xgressSettings") or {}).get("interface") == destination
                           and all((s["xgressSettings"].get(k)) == settings.get(k)
-                                  for k in ("targetIp", "targetUdp", "vlanId"))]
-            if duplicates:
-                blocking.append(f"Destination already receives this multicast/UDP/VLAN: {duplicates}")
+                                  for k in ("targetIp", "targetUdp", "vlanId"))
+                          and not (self.stream_creation_mode == "SourceIP_IP_UDP"
+                                   and sender not in (None, "", "0.0.0.0", "::")
+                                   and (s["xgressSettings"].get("sourceIp") not in
+                                        (None, "", "0.0.0.0", "::", sender)))]
+            if join_update and any((x := s.get("xgressSettings") or {}).get("interface") == destination
+                                   and (x.get("targetIp"), x.get("vlanId"), x.get("sourceIp"))
+                                   == (settings.get("targetIp"), settings.get("vlanId"), sender)
+                                   for s in sources):
+                blocking.append("Destination already has an input for this sender and IGMP group, "
+                                "but its join does not admit the sender")
+            reusable = None
+            if len(duplicates) > 1:
+                blocking.append(f"Multiple destination inputs receive multicast/UDP/VLAN "
+                                f"{settings.get('targetIp')}/{settings.get('targetUdp')}/{settings.get('vlanId')}: "
+                                f"{duplicates}")
+            elif duplicates:
+                candidate = next(item for item in sources if item["id"] == duplicates[0])
+                try:
+                    if not reused:
+                        raise MigrationError("A destination IGMP join for this group is required")
+                    reusable = self.reusable_input(source, services, candidate, scan)
+                except MigrationError as exc:
+                    blocking.append(f"Destination already receives this multicast/UDP/VLAN "
+                                    f"(target IP={settings.get('targetIp')}, UDP port={settings.get('targetUdp')}, "
+                                    f"VLAN={settings.get('vlanId')}): {exc}")
             snapshots = [self.snapshot_consumer(key) for key in consumers]
+            if reusable:
+                conflicts = self.name_conflicts(services, reusable["services"], snapshots)
+                if conflicts:
+                    blocking.append("Outputs follow their input service name and the destination service with the "
+                                    "same service ID is named differently; align the names, then re-run: "
+                                    + "; ".join(conflicts))
             outputs = sorted({o for c in snapshots for o in c["outputs"]})
-            output_snapshots = {o: self.snapshot(o) for o in outputs}
+            output_snapshots = {o: self.snapshot(o, self.output_scope(snapshots).get(o)) for o in outputs}
             try:
                 status = self.get(resource_path(SOURCES, source["id"]) + "/Status")
             except APIError:
@@ -1388,10 +1718,15 @@ class InputMigrator(Migrator):
                 self.signature(value)
             result["snapshot"] = {"source": source, "services": services, "joins": old_joins,
                                  "reused_joins": reused, "consumers": snapshots,
-                                 "outputs": output_snapshots, "source_in_backup": in_backup}
+                                 "outputs": output_snapshots, "source_in_backup": in_backup,
+                                 "reusable_input": reusable, "managed_join": managed_join,
+                                 "join_update": join_update}
             atomic_json(self.run_dir / (urllib.parse.quote(source["id"], safe="") + ".json"),
                         result["snapshot"])
-            if not old_joins:
+            if managed_join:
+                result["warning"] = (f"No IGMP join on the source interface; creating Include join for sender "
+                                     f"{sender} on {destination}, as Managed IGMP mode does for new inputs")
+            elif not old_joins and not reused:
                 result["warning"] = "No IGMP join found on the source interface; none will be copied"
             if blocking:
                 result.update(state="blocked", error="; ".join(blocking))
@@ -1404,24 +1739,110 @@ class InputMigrator(Migrator):
             entry.update(result)
             self.checkpoint()
 
-    def replan_input(self, entry: dict[str, Any], endpoints: list[str], workers: int,
-                     destination: str) -> None:
-        """Refresh the snapshot of an input that waits behind earlier migrations in this run.
+    @staticmethod
+    def output_scope(consumers: list[dict[str, Any]]) -> dict[str, set[str] | None]:
+        """Output services to snapshot per TS: only re-routed ones, all for TSs that flows feed."""
+        scope: dict[str, set[str] | None] = {}
+        for consumer in consumers:
+            for ts_id in consumer.get("outputs", []):
+                if consumer["key"][0] == "output_service" and scope.get(ts_id, set()) is not None:
+                    scope.setdefault(ts_id, set()).add(consumer["key"][1])
+                else:
+                    scope[ts_id] = None
+        return scope
+
+    def needs_replan(self, entry: dict[str, Any], executed: list[dict[str, Any]]) -> bool:
+        """True if an earlier input of this run touched this input's consumers, outputs or group."""
+        return bool(self.replan_reasons(entry, executed))
+
+    def replan_reasons(self, entry: dict[str, Any], executed: list[dict[str, Any]]) -> set[str]:
+        snap = entry.get("snapshot") or {}
+        keys = {tuple(c["key"]) for c in snap.get("consumers", [])}
+        group = lambda s: ((s.get("xgressSettings") or {}).get("targetIp"),
+                           (s.get("xgressSettings") or {}).get("vlanId"))
+        reasons = set()
+        for other in executed:
+            other_snap = other.get("snapshot") or {}
+            other_keys = {tuple(c["key"]) for c in other_snap.get("consumers", [])}
+            if keys & other_keys:
+                reasons.add("consumer")
+            if set(snap.get("outputs", {})) & set(other_snap.get("outputs", {})):
+                reasons.add("output")
+            if (any(k[0] == "ts_backup" and k[1] == other["input"]["id"] for k in keys)
+                    # The other input was a TS backup of this one and repointed this input's list.
+                    or any(k[0] == "ts_backup" and k[1] == entry["input"]["id"] for k in other_keys)):
+                reasons.add("ts_backup")
+            if group(snap.get("source", {})) == group(other_snap.get("source", {})):
+                reasons.add("group")
+        return reasons
+
+    def replan_input(self, entry: dict[str, Any], scan: dict[str, Any], destination: str,
+                     executed: list[dict[str, Any]] | None = None) -> None:
+        """Refresh the snapshot of an input whose consumers an earlier input of this run rewrote.
 
         Earlier inputs legitimately rewrite shared consumers (merged alternates, TS backups), so a
-        snapshot taken during planning would restore or apply stale references.
+        snapshot taken during planning would restore or apply stale references. Migrations never
+        add references to an input that is not migrated yet, so the planning scan still lists
+        every consumer; only sources (new inputs, TS backups) and IGMP joins are re-read.
         """
         logging.info("Re-planning %s against the current configuration", entry["input"]["id"])
-        unread = len(self.unscanned)
-        scan = self.reference_scan(endpoints, workers)
-        known = {row[0] for row in self.unscanned[:unread]}
-        self.unscanned[unread:] = [row for row in self.unscanned[unread:] if row[0] not in known]
-        joins = rows(self.get(IGMP), "igmp")
-        sources = rows(self.get(SOURCES), "Sources")
+        # Sources and joins only change for inputs sharing the multicast group or a TS backup
+        # relation; each collection costs vDCM 3-12 s to build.
+        refresh = executed is None or bool(self.replan_reasons(entry, executed) & {"group", "ts_backup"})
+        try:
+            if refresh:
+                scan = {**scan, SOURCES: self.get(SOURCES), IGMP: self.get(IGMP)}
+        except APIError as exc:
+            entry.update(state="failed", error=f"Re-planning failed: {exc}")
+            logging.error("Planning failed for %s: %s", entry["input"]["id"], exc)
+            self.checkpoint()
+            return
         for key in ("snapshot", "warning", "error"):
             entry.pop(key, None)
         entry["replanned"] = True
-        self.plan_input(entry, scan, joins, sources, destination)
+        self.plan_input(entry, scan, rows(scan[IGMP], "igmp"), rows(scan[SOURCES], "Sources"), destination)
+
+    def rescan(self, workers: int) -> dict[str, Any]:
+        """Re-read only the collections that migrations change.
+
+        A reference in any other collection already blocks the input in the initial full scan,
+        and migrations only rewrite consumer collections, so a full rescan is unnecessary.
+        """
+        unread = len(self.unscanned)
+        scan = self.reference_scan(list(RESCAN_ENDPOINTS), workers)
+        failures = self.unscanned[unread:]
+        del self.unscanned[unread:]
+        if failures:
+            raise MigrationError(f"Cannot read collections needed to verify references: {failures}")
+        return scan
+
+    def check_igmp_switch(self, entry: dict[str, Any], before_joins: list[dict[str, Any]],
+                          sources: list[dict[str, Any]], joins: list[dict[str, Any]]) -> None:
+        """Block an input whose configuration or IGMP joins changed when IGMP_Mode was switched."""
+        original = entry["input"]
+        settings = original.get("xgressSettings") or {}
+        current = next((s for s in sources if s["id"] == original["id"]), None)
+        if current is None:
+            changes = ["input no longer exists"]
+        else:
+            expected = self.source_config(original)
+            actual = self.source_config(current)
+            if "sourceIps" not in actual.get("xgressSettings", {}):
+                # Manual mode hides sourceIps everywhere, also in the backup TS summaries.
+                expected, actual = without_key(expected, "sourceIps"), without_key(actual, "sourceIps")
+            changes = difference(expected, actual)
+        fields = ("id", "interface", "targetIp", "vlanId", "filter", "sourceIps", "enable")
+        def own(values: list[dict[str, Any]]) -> list[dict[str, Any]]:
+            return sorted(({k: j.get(k) for k in fields} for j in values
+                           if j.get("interface") == settings.get("interface")
+                           and (j.get("targetIp"), j.get("vlanId")) == (settings.get("targetIp"),
+                                                                        settings.get("vlanId"))),
+                          key=lambda join: str(join["id"]))
+        changes.extend(difference(own(before_joins), own(joins), "/igmp"))
+        if changes:
+            entry.update(state="blocked", error="Input or IGMP configuration changed after mode switch: "
+                         + "; ".join(changes))
+            logging.error("BLOCKED %s: %s", original["id"], entry["error"])
 
     # ----- execution ----------------------------------------------------------------
     def execute_input(self, entry: dict[str, Any], destination: str) -> None:
@@ -1432,14 +1853,26 @@ class InputMigrator(Migrator):
         entry["applied"], entry["created_joins"], entry["service_id_map"] = [], [], {}
         try:
             self.migrate_input(entry, destination)
-            entry["state"] = "migrated"
-            logging.info("SUCCESS input %s -> %s", entry["input"]["id"], entry["new_source_id"])
+            logging.info("REPOINTED input %s -> %s (original deleted after the final reference check)",
+                         entry["input"]["id"], entry["new_source_id"])
+        except KeyboardInterrupt:
+            entry["state_before_failure"] = entry.get("state")
+            entry["state"] = "failed_manual_action"
+            entry["error"] = "Interrupted during migration or rollback; reconcile appliance state before retrying"
+            logging.error("INTERRUPTED input %s: %s", entry["input"]["id"], entry["error"])
+            raise
         except Exception as exc:  # journal every failure; never abort the batch
             exc = failure(exc)
             entry["state_before_failure"] = entry.get("state")
             entry["error"] = str(exc)
             logging.error("FAILED input %s: %s", entry["input"]["id"], exc)
-            self.rollback_input(entry)
+            try:
+                self.rollback_input(entry)
+            except KeyboardInterrupt:
+                entry["state"] = "failed_manual_action"
+                entry["rollback_error"] = "Interrupted during rollback; reconcile appliance state before retrying"
+                logging.error("INTERRUPTED rollback for input %s", entry["input"]["id"])
+                raise
         finally:
             entry["duration_seconds"] = time.monotonic() - start
             self.checkpoint()
@@ -1455,28 +1888,72 @@ class InputMigrator(Migrator):
         source = snap["source"]
         entry["state"] = "started"
         current = self.get(resource_path(SOURCES, source["id"]))
-        if difference(self.source_config(source), self.source_config(current)):
-            raise MigrationError("Input configuration changed since planning; re-run the dry-run")
-        payload = self.source_config(source)
-        payload["xgressSettings"]["interface"] = destination
-        backup = payload["xgressSettings"].get("tsBackup")
-        if isinstance(backup, dict) and "backupTSs" in backup:
-            backup["backupTSs"] = [{"id": b["id"]} for b in source["xgressSettings"]["tsBackup"]["backupTSs"]]
-        new_source = self.create(SOURCES, "Sources", payload, entry, "new_source_id")["id"]
+        changes = difference(self.source_config(source), self.source_config(current))
+        if changes:
+            raise MigrationError("Input configuration changed since planning; re-run the dry-run: "
+                                 + "; ".join(changes))
+        if snap.get("join_update"):
+            self.extend_join(entry, snap["join_update"])
+        reuse = snap.get("reusable_input")
+        if reuse:
+            target = reuse["source"]
+            current_target = self.get(resource_path(SOURCES, target["id"]))
+            changes = difference(self.source_config(target), self.source_config(current_target))
+            if changes or (target.get("xgressSettings") or {}).get("sourceIp") != (
+                    current_target.get("xgressSettings") or {}).get("sourceIp"):
+                raise MigrationError("Destination input changed since planning: " + "; ".join(changes))
+            new_source = target["id"]
+            entry["reused_destination"] = True
+            entry["new_source_id"] = new_source
+            entry["created_services"] = []
+            self.checkpoint()
+            if reuse.get("ts_backup"):
+                self.copy_ts_backup(entry, new_source, reuse["ts_backup"])
+            if reuse.get("tags"):
+                self.copy_destination_tags(entry, new_source, reuse["tags"])
+            original_ip = (source.get("xgressSettings") or {}).get("sourceIp")
+            self.wait_input_present(new_source, snap.get("source_in_backup") is True,
+                                    original_ip not in (None, "", "0.0.0.0"))
+        else:
+            payload = self.source_config(source)
+            payload["xgressSettings"]["interface"] = destination
+            payload["xgressSettings"].pop("sourceIps", None)
+            backup = payload["xgressSettings"].get("tsBackup")
+            if isinstance(backup, dict) and "backupTSs" in backup:
+                backup["backupTSs"] = [{"id": b["id"]} for b in source["xgressSettings"]["tsBackup"]["backupTSs"]]
+            new_source = self.create(SOURCES, "Sources", payload, entry, "new_source_id")["id"]
         entry["state"] = "source_created"
         mapping = {source["id"]: new_source}
+        discovered: list[dict[str, Any]] = []
+        used = json.dumps(snap["consumers"])
         for service in snap["services"]:
             service_payload = self.schemas.payload(INPUT_SERVICES, "POST", service)
             service_payload["source"] = {"id": new_source}
+            if isinstance(service_payload.get("xgressSettings"), dict):
+                service_payload["xgressSettings"] = unescape_strings(service_payload["xgressSettings"])
             existing = self.service_by_sid(new_source, service["xgressSettings"]["serviceId"])
-            new_id = existing or self.create(INPUT_SERVICES, "InputServices", service_payload,
-                                              entry, "last_new_service_id")["id"]
+            if reuse and existing:
+                self.verify_reused_service(service, existing, entry)
+            if existing:
+                new_id = existing
+            elif discovered_service(service) and not (self.skip_stream_check and service["id"] in used):
+                discovered.append(service)
+                continue
+            else:
+                entry.pop("last_new_service_id", None)
+                new_id = self.create(INPUT_SERVICES, "InputServices", service_payload,
+                                     entry, "last_new_service_id")["id"]
+                if discovered_service(service):
+                    entry.setdefault("placeholder_services", {})[service["id"]] = new_id
+                if reuse:
+                    entry["created_services"].append(new_id)
             mapping[service["id"]] = new_id
             entry["service_id_map"][service["id"]] = new_id
             self.checkpoint()
         entry["mapping"] = mapping
         # An identical join already present on the destination is reused, never duplicated.
-        for join in [] if snap["reused_joins"] else snap["joins"]:
+        planned_joins = snap["joins"] or [j for j in [snap.get("managed_join")] if j]
+        for join in [] if reuse or snap["reused_joins"] else planned_joins:
             join_payload = self.schemas.payload(IGMP, "POST", join)
             join_payload["interface"] = destination
             entry["created_joins"].append(self.create(IGMP, "igmp", join_payload, entry, "last_join_id")["id"])
@@ -1484,27 +1961,192 @@ class InputMigrator(Migrator):
         original_ip = (snap["source"].get("xgressSettings") or {}).get("sourceIp")
         self.wait_input_present(new_source, snap.get("source_in_backup") is True,
                                 original_ip not in (None, "", "0.0.0.0"))
+        self.resolve_discovered(entry, snap, new_source, discovered, mapping)
         entry["state"] = "input_present"
-        self.verify_new_input(snap, new_source, mapping, entry)
+        if reuse:
+            target_ip = (self.get(resource_path(SOURCES, new_source)).get("xgressSettings") or {}).get("sourceIp")
+            if target_ip != original_ip:
+                raise MigrationError(f"Destination input sender changed: {target_ip!r} != {original_ip!r}")
+            for service in snap["services"]:
+                if service["id"] in mapping:
+                    self.verify_reused_service(service, mapping[service["id"]], entry)
+        else:
+            self.verify_new_input(snap, new_source, mapping, entry)
         consumers = sorted(snap["consumers"], key=lambda c: c["key"][0] == "loop_through")
         for consumer in consumers:
             entry["applied"].append(consumer["key"])
             self.checkpoint()
             self.apply_consumer(consumer, mapping, entry)
+        entry["state"] = "consumers_repointing"
+        allowed_names = {}
+        for consumer in snap["consumers"]:
+            if consumer["key"][0] != "output_service" or (consumer.get("force") or {}).get("forceName") is not False:
+                continue
+            old_id = (consumer["routing"].get("inputService") or {}).get("id")
+            new_id = entry.get("placeholder_services", {}).get(old_id)
+            if new_id:
+                settings = self.get(resource_path(INPUT_SERVICES, new_id)).get("xgressSettings") or {}
+                allowed_names[consumer["key"][1]] = settings.get("serviceUserName")
+        if allowed_names:
+            self.restore_outputs(snap["outputs"], mapping, allowed_names)
+        else:
+            self.restore_outputs(snap["outputs"], mapping)
+        # Originals are deleted by finish_inputs after one reference scan for the whole run.
         entry["state"] = "consumers_repointed"
-        self.restore_outputs(snap["outputs"], mapping)
-        remaining = self.remaining_references(source, snap["services"])
-        if remaining:
-            raise MigrationError("Original input is still referenced: " + "; ".join(remaining))
-        self.delete_original_input(entry, destination)
+
+    def extend_join(self, entry: dict[str, Any], update: dict[str, Any]) -> None:
+        path = resource_path(IGMP, update["id"])
+        fields = ("filter", "sourceIps", "enable")
+        current = self.get(path)
+        if {key: current.get(key) for key in fields} != update["before"]:
+            raise MigrationError(f"Destination IGMP join {update['id']} changed since planning")
+        entry["modified_join"] = copy.deepcopy(update)
+        self.checkpoint()
+        self.write("PATCH", path, {"sourceIps": update["after"]["sourceIps"]})
+        self.wait_value(path, lambda v: {key: v.get(key) for key in fields} == update["after"],
+                        "destination IGMP sender list")
+
+    def restore_extended_join(self, entry: dict[str, Any]) -> None:
+        update = entry["modified_join"]
+        path = resource_path(IGMP, update["id"])
+        fields = ("filter", "sourceIps", "enable")
+        current = self.get(path)
+        actual = {key: current.get(key) for key in fields}
+        if actual == update["before"]:
+            return
+        if actual != update["after"]:
+            raise MigrationError(f"Destination IGMP join {update['id']} changed; refusing to overwrite it")
+        sources = rows(self.get(SOURCES), "Sources")
+        other = [s["id"] for s in sources if s.get("id") != entry.get("new_source_id")
+                 and (x := s.get("xgressSettings") or {}).get("interface") == entry["destination"]
+                 and x.get("targetIp") == current.get("targetIp") and x.get("vlanId") == current.get("vlanId")
+                 and x.get("sourceIp") == update["sender"]]
+        if other:
+            raise MigrationError(f"Destination IGMP sender is used by other inputs: {other}")
+        self.write("PATCH", path, {"sourceIps": update["before"]["sourceIps"]})
+        self.wait_value(path, lambda v: {key: v.get(key) for key in fields} == update["before"],
+                        "destination IGMP sender list restored")
+
+    def set_ts_backup(self, source_id: str, backup: dict[str, Any], label: str) -> None:
+        path = resource_path(SOURCES, source_id)
+        self.write("PATCH", path, {"inputType": "XGRESS", "xgressSettings": {"tsBackup": backup}})
+        expected = ts_backup_config({"tsBackup": backup})
+        self.wait_value(path, lambda v: ts_backup_config(v.get("xgressSettings")) == expected, label)
+
+    def copy_destination_tags(self, entry: dict[str, Any], source_id: str, tags: list[str]) -> None:
+        path = resource_path(SOURCES, source_id)
+        current = (self.get(path).get("xgressSettings") or {}).get("tags") or []
+        if current:
+            raise MigrationError(f"Destination input {source_id} gained tags since planning: {current}")
+        entry["destination_tags"] = {"before": [], "copied": list(tags)}
+        self.checkpoint()
+        self.write("PATCH", path, {"inputType": "XGRESS", "xgressSettings": {"tags": tags}})
+        self.wait_value(path, lambda v: ((v.get("xgressSettings") or {}).get("tags") or []) == tags,
+                        "destination input tags")
+
+    def restore_destination_tags(self, entry: dict[str, Any]) -> None:
+        path = resource_path(SOURCES, entry["new_source_id"])
+        change = entry["destination_tags"]
+        current = (self.get(path).get("xgressSettings") or {}).get("tags") or []
+        if current == change["before"]:
+            return
+        if current != change["copied"]:
+            raise MigrationError(f"Destination input tags changed; refusing to overwrite: {current}")
+        self.write("PATCH", path, {"inputType": "XGRESS", "xgressSettings": {"tags": change["before"]}})
+        self.wait_value(path, lambda v: ((v.get("xgressSettings") or {}).get("tags") or []) == change["before"],
+                        "destination input tags restored")
+
+    def copy_ts_backup(self, entry: dict[str, Any], source_id: str, backup: dict[str, Any]) -> None:
+        """Give a reused destination the original's TS backup before any output is moved to it."""
+        before = (self.get(resource_path(SOURCES, source_id)).get("xgressSettings") or {}).get("tsBackup") or {}
+        restore = {k: v for k, v in before.items() if k != "backupTSs"}
+        restore["backupTSs"] = [{"id": b["id"]} for b in before.get("backupTSs") or []]
+        entry["destination_ts_backup"] = {"restore": restore, "copied": backup}
+        self.checkpoint()
+        self.set_ts_backup(source_id, backup, "TS backup copied to the destination input")
+
+    def resolve_discovered(self, entry: dict[str, Any], snap: dict[str, Any], new_source: str,
+                           services: list[dict[str, Any]], mapping: dict[str, str]) -> None:
+        """Map services vDCM discovers from the stream; unused ones it has not discovered are left to it."""
+        if not services:
+            return
+        deadline = time.monotonic() + (0 if self.skip_stream_check else self.input_timeout)
+        pending = list(services)
+        while True:
+            listed = rows(self.get(resource_path(SOURCES, new_source) + "/InputServices"), "InputServices")
+            by_sid = {(s.get("xgressSettings") or {}).get("serviceId"): s["id"] for s in listed}
+            for service in list(pending):
+                found = by_sid.get(service["xgressSettings"]["serviceId"])
+                if found:
+                    mapping[service["id"]] = entry["service_id_map"][service["id"]] = found
+                    pending.remove(service)
+            if not pending or time.monotonic() >= deadline:
+                break
+            time.sleep(1)
+        names = lambda group: ", ".join(f"{s['xgressSettings']['serviceId']} "
+                                        f"({s['xgressSettings'].get('serviceUserName')})" for s in group)
+        used = json.dumps(snap["consumers"])
+        needed = [s for s in pending if s["id"] in used]
+        if needed:
+            raise MigrationError(f"New input {new_source} does not carry stream-discovered services used by "
+                                 f"outputs: {names(needed)}")
+        if pending:
+            entry["not_recreated_services"] = [s["id"] for s in pending]
+            entry["warning"] = (entry.get("warning", "") + " Not recreated (vDCM discovers them from the "
+                                f"stream; unused): {names(pending)}").strip()
+        self.checkpoint()
 
     def service_by_sid(self, source_id: str, sid: Any) -> str | None:
         services = rows(self.get(resource_path(SOURCES, source_id) + "/InputServices"), "InputServices")
         matches = [s["id"] for s in services if (s.get("xgressSettings") or {}).get("serviceId") == sid]
-        return matches[0] if len(matches) == 1 else None
+        if len(matches) > 1:
+            raise MigrationError(f"Destination input {source_id} has multiple services with serviceId {sid}: {matches}")
+        return matches[0] if matches else None
+
+    def expected_service_settings(self, original: dict[str, Any], service_id: str,
+                                  current: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any]:
+        expected = self.service_settings(original)
+        if entry.get("placeholder_services", {}).get(original["id"]) == service_id:
+            actual_name = (current.get("xgressSettings") or {}).get("serviceUserName")
+            sid = (original.get("xgressSettings") or {}).get("serviceId")
+            if actual_name == f"Service {sid}" and actual_name != expected.get("serviceUserName"):
+                warning = (f"Input service {sid} has temporary name {actual_name!r} "
+                           f"instead of {expected.get('serviceUserName')!r}; Default triggers retained")
+                if warning not in entry.get("warning", ""):
+                    entry["warning"] = (entry.get("warning", "") + " " + warning).strip()
+                expected["serviceUserName"] = actual_name
+        return expected
+
+    def verify_reused_service(self, original: dict[str, Any], service_id: str, entry: dict[str, Any]) -> None:
+        path = resource_path(INPUT_SERVICES, service_id)
+        current = self.get(path)
+        if (current.get("source") or {}).get("id") != entry["new_source_id"]:
+            raise MigrationError(f"Input service {service_id} no longer belongs to the reused destination")
+        original_sid = (original.get("xgressSettings") or {}).get("serviceId")
+        if (current.get("xgressSettings") or {}).get("serviceId") != original_sid:
+            raise MigrationError(f"Existing input service {service_id} no longer has serviceId {original_sid}")
+        expected = self.expected_service_settings(original, service_id, current, entry)
+        actual = self.service_settings(current)
+        if service_id in entry.get("created_services", []) and difference(expected, actual):
+            self.write("PATCH", path, {"inputType": "XGRESS", "xgressSettings": unescape_strings(expected)})
+            self.wait_value(path, lambda value: not difference(expected, self.service_settings(value)),
+                            "created input service settings")
+            actual = self.service_settings(self.get(path))
+        old_name, new_name = expected.pop("serviceUserName", None), actual.pop("serviceUserName", None)
+        changes = difference(expected, actual)
+        if changes:
+            raise MigrationError(f"Existing input service {service_id} has different settings: "
+                                 + "; ".join(changes))
+        if old_name != new_name:
+            warning = f"Existing input service {service_id} keeps its name {new_name!r} (source {old_name!r})"
+            if warning not in entry.get("warning", ""):
+                entry["warning"] = (entry.get("warning", "") + " " + warning).strip()
 
     def wait_input_present(self, source_id: str, original_in_backup: bool = False,
                            require_main_stream: bool = False) -> None:
+        if self.skip_stream_check:
+            logging.warning("Stream check SKIPPED for %s (--skip-stream-check)", source_id)
+            return
         deadline = time.monotonic() + self.input_timeout
         while True:
             status = self.get(resource_path(SOURCES, source_id) + "/Status")
@@ -1526,11 +2168,15 @@ class InputMigrator(Migrator):
     def verify_new_input(self, snap: dict[str, Any], new_source: str, mapping: dict[str, str],
                          entry: dict[str, Any]) -> None:
         for service in snap["services"]:
+            if service["id"] not in mapping:
+                continue
             path = resource_path(INPUT_SERVICES, mapping[service["id"]])
-            expected = self.service_settings(service)
-            if difference(expected, self.service_settings(self.get(path))):
-                # Stream discovery may rename the service (e.g. "Service 1"); restore it.
-                self.write("PATCH", path, {"inputType": "XGRESS", "xgressSettings": expected})
+            current = self.get(path)
+            expected = self.expected_service_settings(service, mapping[service["id"]], current, entry)
+            if not difference(expected, self.service_settings(current)):
+                continue
+            # Stream discovery may rename the service (e.g. "Service 1"); restore it.
+            self.write("PATCH", path, {"inputType": "XGRESS", "xgressSettings": unescape_strings(expected)})
             deadline = time.monotonic() + self.verify_timeout
             while errors := difference(expected, self.service_settings(self.get(path))):
                 if time.monotonic() >= deadline:
@@ -1565,11 +2211,25 @@ class InputMigrator(Migrator):
     def apply_alternates(self, path: str, original: Any, mapping: dict[str, str]) -> None:
         expected = self.alternates_target(path, original, mapping)
         schema = self.schemas.operation(path, "PUT")
-        if difference(expected, self.schemas.project(self.get(path), schema, location=path)):
+        current = self.get(path)
+        if difference(expected, self.schemas.project(current, schema, location=path)):
             self.write("PUT", path + "?results=true", expected)
-        self.wait(path, expected, schema)
-        if difference(alternate_activation(remap(original, mapping)), alternate_activation(self.get(path))):
-            raise MigrationError(f"Active alternate/backup selection changed for {path}")
+            current = self.wait(path, expected, schema)
+        want = alternate_activation(remap(original, mapping))
+        # Re-routing makes vDCM re-evaluate main and backup; give it time to settle on the same one.
+        deadline = time.monotonic() + self.verify_timeout
+        while (problem := self.activation_change(want, current)) and time.monotonic() < deadline:
+            time.sleep(1)
+            current = self.get(path)
+        if problem:
+            raise MigrationError(f"{problem} for {path}")
+
+    @staticmethod
+    def activation_change(want: dict[str, Any], current: Any) -> str | None:
+        try:
+            return "Active alternate/backup selection changed" if difference(want, alternate_activation(current)) else None
+        except MigrationError as exc:  # e.g. vDCM still switching between main and backup
+            return str(exc)
 
     def apply_consumer(self, consumer: dict[str, Any], mapping: dict[str, str],
                        entry: dict[str, Any]) -> None:
@@ -1585,6 +2245,9 @@ class InputMigrator(Migrator):
                 projected = self.schemas.payload(route_path, "PUT", original)
                 output_service = {k: v for k, v in projected["outputService"].items() if k != "outputTS"}
                 output_service["outputTS"] = {"id": original["outputService"]["outputTS"]["id"]}
+                # The routing view omits the force flags, and vDCM sets forceName whenever 'name'
+                # is sent; keep the service's own flags so no restore of the output is needed.
+                output_service.update(consumer.get("force") or {})
                 self.write("PUT", route_path + "?results=true",
                            {"inputService": {"id": target}, "outputService": output_service})
                 self.wait_value(route_path, lambda v: (v.get("inputService") or {}).get("id") == target,
@@ -1708,15 +2371,36 @@ class InputMigrator(Migrator):
             }
         return signature
 
-    def restore_outputs(self, outputs: dict[str, Any], mapping: dict[str, str]) -> None:
+    @staticmethod
+    def accept_placeholder_names(expected: dict[str, Any], current: dict[str, Any],
+                                 ids: list[str], allowed_names: dict[str, Any]) -> None:
+        for service_id, want, have in zip(ids, expected["services"], current["services"]):
+            name = allowed_names.get(service_id)
+            if name is not None and have["output"].get("name") == name:
+                want["output"]["name"] = name
+
+    def restore_outputs(self, outputs: dict[str, Any], mapping: dict[str, str],
+                        allowed_names: dict[str, Any] | None = None) -> None:
         """Undo vDCM side effects of re-routing (forced names, VCT short names) and verify."""
         for ts_id, original in outputs.items():
             expected = remap(self.normalized_signature(original), mapping)
-            current_snapshot = self.snapshot(ts_id)
             ids = [s["output"]["id"] for s in original["services"]]
-            if ids != [s["output"]["id"] for s in current_snapshot["services"]]:
-                raise MigrationError(f"Output services of {ts_id} changed during re-routing")
-            current = self.normalized_signature(current_snapshot)
+            deadline = time.monotonic() + self.verify_timeout
+            while True:
+                current_snapshot = self.snapshot(ts_id, original.get("scope"))
+                if ids != [s["output"]["id"] for s in current_snapshot["services"]]:
+                    raise MigrationError(f"Output services of {ts_id} changed during re-routing")
+                try:
+                    current = self.normalized_signature(current_snapshot)
+                    break
+                except MigrationError:  # active alternate not settled yet after re-routing
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(1)
+            if allowed_names:
+                self.accept_placeholder_names(expected, current, ids, allowed_names)
+            if not difference(expected, current):
+                continue
             ts_path = resource_path(TS, ts_id)
             delta = {k: v for k, v in expected["output"].items() if current["output"].get(k) != v}
             if delta:
@@ -1735,20 +2419,73 @@ class InputMigrator(Migrator):
                     if suffix != "Alternates" and difference(config, have["parts"][suffix]):
                         self.write(raw["parts"][suffix]["method"], service_path + "/" + suffix, config)
             deadline = time.monotonic() + self.verify_timeout
-            while changes := difference(expected, self.normalized_signature(self.snapshot(ts_id))):
+            while changes := self.output_changes(ts_id, expected, original.get("scope"), ids, allowed_names):
                 if time.monotonic() >= deadline:
                     raise MigrationError(f"Output {ts_id} configuration not restored: " + "; ".join(changes))
                 time.sleep(1)
 
-    def remaining_references(self, source: dict[str, Any], services: list[dict[str, Any]]) -> list[str]:
-        unread = len(self.unscanned)
-        scan = self.reference_scan(list(CONSUMER_ENDPOINTS), 1)
-        if len(self.unscanned) != unread:
-            failures = self.unscanned[unread:]
-            del self.unscanned[unread:]
-            raise MigrationError(f"Cannot verify remaining references; unreadable: {failures}")
-        consumers, unsupported = self.consumers_of(scan, source, services)
+    def output_changes(self, ts_id: str, expected: Any, scope: Collection[str] | None = None,
+                       ids: list[str] | None = None, allowed_names: dict[str, Any] | None = None) -> list[str]:
+        try:
+            current = self.normalized_signature(self.snapshot(ts_id, scope))
+            if ids is not None and allowed_names:
+                self.accept_placeholder_names(expected, current, ids, allowed_names)
+            return difference(expected, current)
+        except MigrationError as exc:  # active alternate not settled yet
+            return [str(exc)]
+
+    def remaining_references(self, source: dict[str, Any], services: list[dict[str, Any]],
+                             scan: dict[str, Any] | None = None) -> list[str]:
+        consumers, unsupported = self.consumers_of(scan or self.rescan(self.scan_workers), source, services)
         return [str(c) for c in consumers] + unsupported
+
+    def finish_inputs(self, destination: str) -> None:
+        """Delete the originals of repointed inputs after one reference scan for the whole run.
+
+        Rescanning the consumer collections takes about a minute on a loaded appliance, so it is
+        done once instead of per input. An original that is still referenced is kept, not rolled
+        back: its consumers already use the new input, and a later input may have rewritten them.
+        """
+        pending = [e for e in self.entries if e["state"] == "consumers_repointed"]
+        if not pending:
+            return
+        logging.info("Verifying that no references remain to %d original inputs before deleting them",
+                     len(pending))
+        try:
+            scan = self.rescan(self.scan_workers)
+        except MigrationError as exc:
+            for entry in pending:
+                entry.update(state="original_kept", error=f"Consumers moved to {entry['new_source_id']}; "
+                             f"original kept because references could not be verified: {exc}")
+                logging.error("ORIGINAL KEPT %s: %s", entry["input"]["id"], entry["error"])
+            self.checkpoint()
+            return
+        sources = rows(scan.get(SOURCES), "Sources")
+        for entry in pending:
+            original = entry["snapshot"]["source"]
+            try:
+                remaining = self.remaining_references(original, entry["snapshot"]["services"], scan)
+                if remaining:
+                    entry.update(state="original_kept",
+                                 error=f"Consumers moved to {entry['new_source_id']}; original kept because "
+                                       "it is still referenced: " + "; ".join(remaining))
+                    logging.error("ORIGINAL KEPT %s: %s", original["id"], entry["error"])
+                    continue
+                self.delete_original_input(entry, destination, sources)
+                sources = [s for s in sources if s["id"] != original["id"]]
+                entry["state"] = "migrated"
+                logging.info("SUCCESS input %s -> %s", original["id"], entry["new_source_id"])
+            except KeyboardInterrupt:
+                entry.update(state="failed_manual_action",
+                             error="Interrupted while deleting the original; reconcile appliance state")
+                raise
+            except Exception as exc:  # consumers already moved; never roll back from here
+                entry.update(state="failed_manual_action",
+                             error=f"Consumers moved to {entry['new_source_id']}, but deleting the original "
+                                   f"failed: {failure(exc)}")
+                logging.error("FAILED input %s: %s", original["id"], entry["error"])
+            finally:
+                self.checkpoint()
 
     def delete_resource(self, path: str) -> None:
         try:
@@ -1762,6 +2499,7 @@ class InputMigrator(Migrator):
                 self.get(path)
             except APIError as exc:
                 if exc.status == 404:
+                    self.forget_id(path)
                     return
                 raise
             if time.monotonic() >= deadline:
@@ -1786,14 +2524,20 @@ class InputMigrator(Migrator):
                                 "backup TSs detached")
         self.delete_resource(path)
 
-    def delete_original_input(self, entry: dict[str, Any], destination: str) -> None:
+    def delete_original_input(self, entry: dict[str, Any], destination: str,
+                              sources: list[dict[str, Any]] | None = None) -> None:
         snap = entry["snapshot"]
         source = snap["source"]
         settings = source["xgressSettings"]
         entry["state"] = "original_delete_started"
         self.checkpoint()
-        # vDCM keeps a source alive while its IGMP join exists, so remove the join first.
-        others = [s for s in rows(self.get(SOURCES), "Sources") if s["id"] != source["id"]
+        # vDCM refuses to delete an input service that is still routed ("Delete not possible"), so
+        # services go first: if one is refused, the original keeps its IGMP join and its stream.
+        for service in snap["services"]:
+            self.delete_resource(resource_path(INPUT_SERVICES, service["id"]))
+        # vDCM keeps a source alive while its IGMP join exists, so the join goes before the source.
+        others = [s for s in (rows(self.get(SOURCES), "Sources") if sources is None else sources)
+                  if s["id"] != source["id"]
                   and (s.get("xgressSettings") or {}).get("interface") == settings["interface"]
                   and (s["xgressSettings"].get("targetIp"), s["xgressSettings"].get("vlanId"))
                   == (settings.get("targetIp"), settings.get("vlanId"))]
@@ -1804,9 +2548,6 @@ class InputMigrator(Migrator):
             for join in snap["joins"]:
                 self.delete_resource(resource_path(IGMP, join["id"]))
                 entry.setdefault("deleted_joins", []).append(join["id"])
-        # vDCM answers "Delete not possible" for a source that still owns input services.
-        for service in snap["services"]:
-            self.delete_resource(resource_path(INPUT_SERVICES, service["id"]))
         self.delete_source(source["id"])
         entry["state"] = "original_deleted"
         self.checkpoint()
@@ -1817,6 +2558,13 @@ class InputMigrator(Migrator):
             entry["state"] = "failed_manual_action"
             entry["rollback"] = "Not attempted: original input was already deleted or recreated by vDCM"
             return
+        if not entry.get("new_source_id") and entry.get("modified_join"):
+            try:
+                self.restore_extended_join(entry)
+            except (MigrationError, KeyError, TypeError, ValueError) as exc:
+                entry.update(state="rollback_failed", rollback_error=str(exc))
+                logging.error("ROLLBACK FAILED for %s: %s", entry["input"]["id"], exc)
+                return
         if entry.get("state") == "planned" or not entry.get("new_source_id"):
             entry["state"] = "failed"
             entry["rollback"] = "Nothing was created"
@@ -1839,6 +2587,36 @@ class InputMigrator(Migrator):
             steps.append("restored impacted outputs")
         except (MigrationError, KeyError, TypeError, ValueError) as exc:
             errors.append(f"restore outputs: {exc}")
+        if entry.get("reused_destination"):
+            if entry.get("destination_tags"):
+                try:
+                    self.restore_destination_tags(entry)
+                    steps.append("restored tags of the reused destination")
+                except (MigrationError, KeyError, TypeError, ValueError) as exc:
+                    errors.append(f"restore tags of {entry['new_source_id']}: {exc}")
+            copied = entry.get("destination_ts_backup")
+            if copied:
+                try:
+                    self.set_ts_backup(entry["new_source_id"], copied["restore"],
+                                       "TS backup of the reused destination restored")
+                    steps.append("restored TS backup of the reused destination")
+                except (MigrationError, KeyError, TypeError, ValueError) as exc:
+                    errors.append(f"restore TS backup of {entry['new_source_id']}: {exc}")
+            created = set(entry.get("created_services", []))
+            if entry.get("last_new_service_id"):
+                created.add(entry["last_new_service_id"])
+            if created:
+                errors.append("Services created on the reused destination require manual reconciliation: "
+                              + ", ".join(sorted(created)))
+            if errors:
+                entry["state"] = "rollback_failed"
+                entry["rollback_error"] = " | ".join(errors)
+                logging.error("ROLLBACK FAILED for %s: %s", entry["input"]["id"], entry["rollback_error"])
+            else:
+                entry["state"] = "rolled_back"
+            entry["rollback"] = "; ".join(steps) + "; reused destination retained"
+            self.checkpoint()
+            return
         try:
             new_services = rows(self.get(resource_path(SOURCES, entry["new_source_id"]) + "/InputServices"),
                                 "InputServices")
@@ -1849,12 +2627,20 @@ class InputMigrator(Migrator):
                     raise MigrationError(f"New input {entry['new_source_id']} kept; still referenced by "
                                          + "; ".join(still_used))
                 steps.append("verified nothing references the new input")
+            if entry.get("modified_join"):
+                self.restore_extended_join(entry)
+                steps.append("restored destination IGMP sender list")
             for join_id in reversed(entry.get("created_joins", [])):
                 self.delete_resource(resource_path(IGMP, join_id))
                 steps.append(f"deleted join {join_id}")
             for service in new_services:
                 self.delete_resource(resource_path(INPUT_SERVICES, service["id"]))
             self.delete_source(entry["new_source_id"])
+            # vDCM reuses freed IDs; forget every service of the deleted input, also those it
+            # removed on its own, so a later POST returning one is not taken for an existing one.
+            for service_id in [*entry.get("service_id_map", {}).values(), entry.get("last_new_service_id")]:
+                if service_id:
+                    self.forget_id(resource_path(INPUT_SERVICES, service_id))
             steps.append(f"deleted new input {entry['new_source_id']}")
         except (MigrationError, KeyError, TypeError, ValueError) as exc:
             errors.append(str(exc))
@@ -1922,13 +2708,69 @@ class InputMigrator(Migrator):
         self.checkpoint()
 
 
+def read_igmp_mode(client: Client) -> str:
+    config = client.request("GET", REST_CONFIG)
+    mode = config.get("IGMP_Mode") if isinstance(config, dict) else None
+    if mode not in ("Manual", "Managed"):
+        raise MigrationError(f"Cannot determine IGMP mode from {REST_CONFIG}")
+    return mode
+
+
+def wait_igmp_mode(client: Client, mode: str, timeout: float) -> None:
+    deadline = time.monotonic() + timeout
+    while True:
+        actual = read_igmp_mode(client)
+        if actual == mode:
+            return
+        if time.monotonic() >= deadline:
+            raise MigrationError(f"IGMP mode is {actual}, not {mode}")
+        time.sleep(0.5)
+
+
+@contextlib.contextmanager
+def temporary_manual_igmp(client: Client, run_dir: Path, timeout: float):
+    original = read_igmp_mode(client)
+    if original == "Manual":
+        yield False
+        return
+    journal_path = run_dir / "igmp-mode.json"
+    journal = {"original_mode": original, "requested_mode": "Manual", "state": "switch_requested"}
+    atomic_json(journal_path, journal)
+    try:
+        logging.warning("Temporarily changing appliance-wide IGMP_Mode from %s to Manual", original)
+        client.request("PATCH", REST_CONFIG, {"IGMP_Mode": "Manual"})
+        wait_igmp_mode(client, "Manual", timeout)
+        journal["state"] = "manual_verified"
+        atomic_json(journal_path, journal)
+        yield True
+    finally:
+        logging.warning("Restoring appliance-wide IGMP_Mode to %s", original)
+        try:
+            client.request("PATCH", REST_CONFIG, {"IGMP_Mode": original})
+            wait_igmp_mode(client, original, timeout)
+        except Exception as exc:
+            journal.update(state="restore_failed", error=str(exc))
+            atomic_json(journal_path, journal)
+            raise MigrationError(f"Failed to restore IGMP_Mode to {original}; "
+                                 f"check appliance and {journal_path}: {exc}") from exc
+        journal["state"] = "restored"
+        atomic_json(journal_path, journal)
+        logging.info("Restored IGMP_Mode to %s", original)
+
+
 def run_inputs(args: argparse.Namespace, client: Client, schemas: Schemas, config: Any,
                source: dict[str, Any], destination: dict[str, Any], run_dir: Path) -> int:
     if destination.get("portType") not in ("Input", "InputOutput") or destination.get("active") is not True:
         raise MigrationError("Destination is not an active input-capable video port")
     migrator = InputMigrator(client, schemas, run_dir, verify_timeout=args.verify_timeout,
-                             input_timeout=args.input_timeout)
-    sources = rows(client.request("GET", SOURCES), "Sources")
+                             input_timeout=args.input_timeout,
+                             skip_stream_check=args.skip_stream_check)
+    migrator.scan_workers = args.workers
+    if args.skip_stream_check:
+        logging.warning("--skip-stream-check: outputs may be moved to inputs that receive no stream "
+                        "(lab/testing only)")
+    sources_response = client.request("GET", SOURCES)
+    sources = rows(sources_response, "Sources")
     selected = [s for s in sources if s.get("inputType") == "XGRESS"
                 and (s.get("xgressSettings") or {}).get("interface") == source["interface"]]
     if args.input_id:
@@ -1936,7 +2778,18 @@ def run_inputs(args: argparse.Namespace, client: Client, schemas: Schemas, confi
         if missing:
             raise MigrationError(f"Requested IDs are not XGRESS inputs on the source: {sorted(missing)}")
         selected = [s for s in selected if s["id"] in args.input_id]
-    joins = rows(client.request("GET", IGMP), "igmp")
+    if selected:
+        mode = read_igmp_mode(client)
+        stream_mode = client.request("GET", STREAM_CREATION_MODE)
+        if not isinstance(stream_mode, dict) or stream_mode.get("ipStreamCreationMode") not in (
+                "IP_UDP", "SourceIP_IP_UDP"):
+            raise MigrationError("Cannot determine supported IP stream creation mode")
+        migrator.stream_creation_mode = stream_mode["ipStreamCreationMode"]
+        migrator.managed_joins = mode == "Managed"
+        if mode == "Managed":
+            logging.warning("IGMP_Mode is Managed; execution will temporarily switch it to Manual and restore it")
+    joins_response = client.request("GET", IGMP)
+    joins = rows(joins_response, "igmp")
     atomic_json(run_dir / "backup.json", {"host": args.host, "source": source, "destination": destination,
                 "sources": sources, "igmp": joins, "configuration": config})
     logging.info("%d XGRESS inputs selected: %s (%s) -> %s (%s)", len(selected), source.get("portName"),
@@ -1945,23 +2798,60 @@ def run_inputs(args: argparse.Namespace, client: Client, schemas: Schemas, confi
                         for s in selected]
     migrator.checkpoint()
     started = time.monotonic()
-    endpoints = migrator.scan_endpoints()
-    logging.info("Scanning %d API collections for input references", len(endpoints))
-    scan = migrator.reference_scan(endpoints, args.workers) if selected else {}
-    for endpoint, reason in migrator.unscanned:
-        logging.warning("Reference scan could not read %s: %s", endpoint, reason)
-    atomic_json(run_dir / "reference-scan.json", scan)
-    run_batch(migrator.entries, min(args.workers, max(1, len(selected))),
-              lambda e: migrator.plan_input(e, scan, joins, sources, destination["interface"]))
-    migrator.input_report(source, destination)
-    if args.execute:
-        # Inputs share consumers (e.g. one output service with main and backup inputs), so
-        # executions are serialized to keep every read-modify-write consistent.
-        for index, entry in enumerate(migrator.entries):
-            if entry["state"] == "planned" and any(e.get("new_source_id") for e in migrator.entries[:index]):
-                migrator.replan_input(entry, endpoints, args.workers, destination["interface"])
-            migrator.execute_input(entry, destination["interface"])
+    # In execute mode IGMP_Mode is switched before planning, so the plan is made in the mode the
+    # migration runs in. The switch only affects later REST calls; inputs are re-read to prove it.
+    switch = (temporary_manual_igmp(client, run_dir, args.verify_timeout) if args.execute and selected
+              else contextlib.nullcontext(False))
+    with switch as switched:
+        # Each large collection takes vDCM 10+ s to build, so the latest reads are reused by the scan.
+        fresh = {SOURCES: sources_response, IGMP: joins_response}
+        if switched:
+            fresh = {SOURCES: client.request("GET", SOURCES), IGMP: client.request("GET", IGMP)}
+            manual_sources, manual_joins = rows(fresh[SOURCES], "Sources"), rows(fresh[IGMP], "igmp")
+            for entry in migrator.entries:
+                migrator.check_igmp_switch(entry, joins, manual_sources, manual_joins)
+            sources, joins = manual_sources, manual_joins
+            migrator.checkpoint()
+        endpoints = migrator.scan_endpoints()
+        logging.info("Scanning %d API collections for input references", len(endpoints))
+        scan = {}
+        if selected:
+            scan = migrator.reference_scan([e for e in endpoints if e not in fresh], args.workers)
+            scan.update({e: fresh[e] for e in endpoints if e in fresh})
+            migrator.seed_known_ids(scan)
+        for endpoint, reason in migrator.unscanned:
+            logging.warning("Reference scan could not read %s: %s", endpoint, reason)
+        atomic_json(run_dir / "reference-scan.json", scan)
+        planned = [entry for entry in migrator.entries if entry["state"] == "planned"]
+        logging.info("Planning %d inputs (snapshots of their consumers and outputs)", len(planned))
+        planning_started = time.monotonic()
+        run_batch(planned, min(args.workers, max(1, len(planned))),
+                  lambda e: migrator.plan_input(e, scan, joins, sources, destination["interface"]))
+        logging.info("Planned %d inputs in %.0fs", len(planned), time.monotonic() - planning_started)
         migrator.input_report(source, destination)
+        if args.execute and any(entry["state"] == "planned" for entry in migrator.entries):
+            # Inputs share consumers (e.g. one output service with main and backup inputs), so
+            # executions are serialized to keep every read-modify-write consistent.
+            executed: list[dict[str, Any]] = []
+            total = sum(entry["state"] == "planned" for entry in migrator.entries)
+            for index, entry in enumerate(migrator.entries):
+                if entry["state"] == "planned" and migrator.needs_replan(entry, executed):
+                    migrator.replan_input(entry, scan, destination["interface"], executed)
+                if entry["state"] != "planned":
+                    continue
+                logging.info("Input %d of %d", len(executed) + 1, total)
+                migrator.execute_input(entry, destination["interface"])
+                executed.append(entry)
+                if entry["state"] in ("rollback_failed", "failed_manual_action"):
+                    logging.error("Stopping input migration after %s; inspect the run and appliance state",
+                                  entry["state"])
+                    for pending in migrator.entries[index + 1:]:
+                        if pending["state"] == "planned":
+                            pending.update(state="not_attempted",
+                                           error="Stopped after previous input required manual action")
+                    break
+            migrator.finish_inputs(destination["interface"])
+            migrator.input_report(source, destination)
     failed = sum(e["state"] not in INPUT_DONE for e in migrator.entries)
     successful = sum(e["state"] == "migrated" for e in migrator.entries)
     logging.info("SUMMARY inputs selected=%d migrated=%d planned=%d unsuccessful=%d",
@@ -2036,19 +2926,27 @@ def parser() -> argparse.ArgumentParser:
                         help="With --migrate inputs: limit to this source input ID; repeatable")
     result.add_argument("--input-timeout", type=positive_number, default=60,
                         help="Seconds to wait for a migrated input to receive its stream (default 60)")
+    result.add_argument("--skip-stream-check", action="store_true",
+                        help="LAB/TESTING ONLY: do not require the migrated input to receive its stream "
+                             "before repointing outputs and deleting the original")
     mode = result.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true", help="Read-only Excel plan and JSON backup")
     mode.add_argument("--execute", action="store_true", help="Perform migration")
     tls = result.add_mutually_exclusive_group()
     tls.add_argument("--insecure", action="store_true", help="Explicitly disable TLS certificate validation")
     tls.add_argument("--ca-file", help="Trusted CA certificate PEM file")
-    result.add_argument("--timeout", type=positive_number, default=20)
+    result.add_argument("--timeout", type=positive_number,
+                        help="Timeout in seconds for each REST request (default: 120 for GET, 20 otherwise)")
     result.add_argument("--verify-timeout", type=positive_number, default=30)
     result.add_argument("--workers", type=worker_count, default=4,
                         help="Maximum simultaneous output migrations/backups, 1-16 (default 4)")
     result.add_argument("--report-dir", type=Path, default=default_report_dir(),
                         help="Parent directory for unique per-run reports and backups")
     return result
+
+
+def interrupt(signum: int, frame: Any) -> None:
+    raise KeyboardInterrupt(f"signal {signum}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2166,4 +3064,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # A background process inherits SIGINT as ignored, and SIGTERM (kill <pid>) ends Python without
+    # cleanup; both take the Ctrl-C path, which restores IGMP_Mode and journals the state.
+    signal.signal(signal.SIGINT, interrupt)
+    signal.signal(signal.SIGTERM, interrupt)
     sys.exit(main())

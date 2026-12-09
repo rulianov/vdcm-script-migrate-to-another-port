@@ -1,0 +1,98 @@
+{
+  "source": {
+    "id": "00010008-0000-0224-0000-000000000001",
+    "url": "https://10.4.18.160:8443/api/v2/Sources/00010008-0000-0224-0000-000000000001",
+    "sw_ref": "1-8-548--",
+    "inputType": "XGRESS",
+    "xgressSettings": {
+      "interface": "Data5",
+      "vlanId": 0,
+      "sourceIp": "172.28.225.54",
+      "targetIp": "239.194.2.133",
+      "targetUdp": 2133,
+      "TSID": 4294967295,
+      "ONID": 4294967295,
+      "sourceIps": [
+        "172.28.225.54"
+      ],
+      "tsStandard": "Default",
+      "sptsRoutingMode": "Default",
+      "tags": [
+        "DSR-TR-709"
+      ],
+      "timeBaseSelection": {
+        "mode": "Default",
+        "sid": null,
+        "fastLockMode": false
+      },
+      "tsFEC": {
+        "triggerMode": "Default",
+        "columnFEC": {
+          "targetIp": null,
+          "targetUdp": null
+        },
+        "rowFEC": {
+          "targetIp": null,
+          "targetUdp": null
+        }
+      },
+      "tsLossTriggers": {
+        "triggerMode": "Default",
+        "triggers": [],
+        "pidList": []
+      },
+      "packetCounterThresholds": {
+        "mode": "Default",
+        "fixedPackets": 0,
+        "missingPacketsBeforeErrorCorrection": 0,
+        "missingPacketsAfterErrorCorrection": 0,
+        "packetsOutOfRange": 0
+      },
+      "hitlessMerge": {
+        "mode": null,
+        "backupSocket": {
+          "sourceIp": null,
+          "targetIp": null
+        }
+      },
+      "tsBackup": {
+        "tsBackupMode": "NonRevertive",
+        "delayMainToBackup": 0,
+        "delayBackupToMain": 10,
+        "backupActivationMode": "Always",
+        "activeBackupTS": 0,
+        "backupTSs": []
+      },
+      "channelId": "",
+      "bandwidthLimit": {
+        "mode": "Default",
+        "bitrate": 300000000
+      },
+      "RTP_BufferMode": "Default",
+      "reorderWindowReadoutLevel": null,
+      "reorderWindowReadoutDelay": null,
+      "udpStreamLossTimeOutMode": "FollowDefault",
+      "udpStreamLossTimeOut": 2500
+    }
+  },
+  "services": [],
+  "joins": [
+    {
+      "id": "Data5_239-194-2-133",
+      "url": "https://10.4.18.160:8443/api/v2/AppSettings/Xgress/igmp/Data5_239-194-2-133",
+      "interface": "Data5",
+      "vlanId": 0,
+      "targetIp": "239.194.2.133",
+      "filter": "Include",
+      "sourceIps": [
+        "172.28.225.54"
+      ],
+      "enable": true
+    }
+  ],
+  "reused_joins": [],
+  "consumers": [],
+  "outputs": {},
+  "source_in_backup": false,
+  "reusable_input": null
+}
