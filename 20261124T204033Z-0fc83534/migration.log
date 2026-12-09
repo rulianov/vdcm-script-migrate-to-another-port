@@ -1,5 +1,0 @@
-2026-11-24 12:40:33,188 INFO [MainThread] Run directory: 20261124T204033Z-0fc83534
-2026-11-24 12:40:33,188 WARNING [MainThread] TLS certificate verification disabled by --insecure
-2026-11-24 12:40:37,872 INFO [MainThread] 0 XGRESS outputs selected: Port 3 (Data2) -> Port 1 (Data1)
-2026-11-24 12:40:37,872 INFO [MainThread] Concurrency requested=4 effective=1
-2026-11-24 12:40:37,888 INFO [MainThread] SUMMARY selected=0 migrated=0 planned=0 unsuccessful=0
